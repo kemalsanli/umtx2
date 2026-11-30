@@ -15,6 +15,25 @@
   "toPort": 9021,
   "versions": [
     {
+      "version": "0.6.5",
+      "fileName": "pldmgr_v0.6.5.elf",
+      "filePath": "payloads/payload-manager/0.6.5/pldmgr_v0.6.5.elf",
+      "downloadUrl": "https://github.com/itsPLK/ps5-payload-manager/releases/download/v0.6.5/pldmgr_v0.6.5.elf",
+      "hash": "f1ae270dd4dfafba1a8f186f8437d0c0821fa4eaf9a91ddd25846a9da498102d",
+      "fileSize": 2861528,
+      "releaseDate": "2026-11-30",
+      "isDefault": true,
+      "isPreRelease": false,
+      "changelog": [
+        "**Payload API**: Other payloads can now check for and install their own updates, and start installed payloads, through a small HTTP API (`/api/v1/`) instead of touching Payload Manager's files. Updates come from the same catalog the payload was installed from. It can be turned off with the new **Payload API** setting. See [PAYLOAD_API.md](PAYLOAD_API.md) for details ([#170](https://github.com/itsPLK/ps5-payload-manager/issues/170)).",
+        "**New Payload Categories**: Added translations for the **Games**, **Files & Saves** and **Monitoring & Debugging** categories used by the official repository.",
+        "---",
+        "You do **not** need to manually download or replace your original `pldmgr.elf` file.",
+        "Simply install the update directly within the Payload Manager app (from the repository).",
+        "The updated version will automatically launch on every subsequent startup, regardless of whether you load the old or new `.elf` file initially."
+      ]
+    },
+    {
       "version": "0.6.4",
       "fileName": "pldmgr_v0.6.4.elf",
       "filePath": "payloads/payload-manager/0.6.4/pldmgr_v0.6.4.elf",
@@ -22,7 +41,7 @@
       "hash": "0d88b76560f14a704eac9bdd90d4cf73dd156e08e72a6ee6e15bb46d41f32528",
       "fileSize": 2828760,
       "releaseDate": "2026-11-28",
-      "isDefault": true,
+      "isDefault": false,
       "isPreRelease": false,
       "changelog": [
         "**Go Home After Autoload**: Added an optional **Go Home After Autoload** setting, disabled by default. About 3 seconds after all payloads load successfully, Payload Manager goes to the PS5 home screen and the browser closes. It only applies when Payload Manager opened the browser itself, and the browser stays open if any payload fails or is skipped ([#145](https://github.com/itsPLK/ps5-payload-manager/issues/145)).",
