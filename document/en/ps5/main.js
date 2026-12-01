@@ -505,6 +505,9 @@ async function main(userlandRW, wkOnly = false) {
     }
 
     let is_elfldr_running = await probe_sb_elfldr();
+    // Remembered for the Payload Manager auto-launch: if elfldr was already up,
+    // an earlier session likely launched Payload Manager already.
+    const elfldr_was_running = is_elfldr_running;
     await log("is elfldr running: " + is_elfldr_running, LogLevel.INFO);
     if (wkOnly && !is_elfldr_running) {
         let res = confirm("elfldr doesnt seem to be running and in webkit only mode it wont be loaded, continue?");
@@ -527,7 +530,18 @@ async function main(userlandRW, wkOnly = false) {
         // or legacy filename for backward compatibility
         await log("Loading ELF file: " + filepathOrFilename + " ...", LogLevel.LOG);
         const fetchPath = filepathOrFilename.startsWith('payloads/') ? filepathOrFilename : ('payloads/' + filepathOrFilename);
-        const response = await fetch(fetchPath);
+        // Offline, a payload outside the appcache fails here. An unreachable
+        // host can also make fetch() hang; time it out so the queue moves on.
+        const FETCH_TIMEOUT_MS = 20000;
+        let response;
+        try {
+            response = await Promise.race([
+                fetch(fetchPath),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("timed out after " + (FETCH_TIMEOUT_MS / 1000) + " s")), FETCH_TIMEOUT_MS))
+            ]);
+        } catch (error) {
+            throw new Error("Could not download the payload (" + error.message + "). Without internet only payloads marked Offline work.");
+        }
         if (!response.ok) {
             throw new Error(`Failed to fetch the binary file. Status: ${response.status}`);
         }
@@ -556,6 +570,11 @@ async function main(userlandRW, wkOnly = false) {
 
     if (!wkOnly) {
         var krw = await runUmtx2Exploit(p, chain, log);
+
+        // The kernel is exploited now: stop auto-running on reload. If the
+        // browser crashes after this point (e.g. while elfldr starts), a reload
+        // must not run the kernel exploit again on a jailbroken console.
+        sessionStorage.removeItem(SESSIONSTORE_ON_LOAD_AUTORUN_KEY);
 
         function get_kaddr(offset) {
             return krw.ktextBase.add32(offset);
@@ -859,9 +878,16 @@ async function main(userlandRW, wkOnly = false) {
             return res;
         }
 
-        var load_local_elf = async function (filename) {
+        // The in-browser elfldr is the build bundled in payloads/elfldr/latest/.
+        // Do NOT switch it to a payload_map version: on 2026-12-01 elfldr 0.28
+        // crashed the browser right after "Executing...", the page reloaded and
+        // ran the kernel exploit a second time on a jailbroken console.
+        // appcache_manifest_generator.py always caches this file for offline use.
+        const ELFLDR_IN_BROWSER_PATH = "payloads/elfldr/latest/elfldr-ps5.elf";
+
+        var load_elfldr = async function () {
             try {
-                let total_sz = await load_payload_into_elf_store_from_local_file(filename);
+                let total_sz = await load_payload_into_elf_store_from_local_file(ELFLDR_IN_BROWSER_PATH);
                 await parse_elf_store(total_sz);
                 await execute_elf_store();
                 return await wait_for_elf_to_exit();
@@ -871,7 +897,7 @@ async function main(userlandRW, wkOnly = false) {
             }
         }
 
-        if (await load_local_elf("payloads/elfldr/latest/elfldr-ps5.elf") == 0) {
+        if (await load_elfldr() == 0) {
             await log(`elfldr listening on ${ip.ip}:9021`, LogLevel.INFO);
             is_elfldr_running = true;
         } else {
@@ -1187,6 +1213,20 @@ async function main(userlandRW, wkOnly = false) {
         let toast = showToast(`${payload_info.displayTitle}: Waiting in queue...`, -1);
         queue.push({ payload_info, toast });
     });
+
+    // Optional: send Payload Manager after a fresh jailbreak so its autoload
+    // list runs. Skipped in sender-only mode and when elfldr was already
+    // running: a copy is likely already up and a second launch would run its
+    // autoload list again.
+    if (!wkOnly && !elfldr_was_running && is_elfldr_running && isAutoLaunchPayloadManager()) {
+        let pldmgr = payload_map.find(p => p.id === PAYLOAD_MANAGER_ID);
+        if (pldmgr && isFirmwareCompatible(pldmgr)) {
+            let active = resolveActiveVersion(pldmgr);
+            let detail = Object.assign({}, pldmgr, { version: active.version, fileName: active.fileName, filePath: active.filePath });
+            await log("Auto-launching Payload Manager " + active.version, LogLevel.INFO);
+            window.dispatchEvent(new CustomEvent(MAINLOOP_EXECUTE_PAYLOAD_REQUEST, { detail: detail }));
+        }
+    }
 
     // await log("Done, switching to payloads screen...", LogLevel.INFO);
     await new Promise(resolve => setTimeout(resolve, 300));

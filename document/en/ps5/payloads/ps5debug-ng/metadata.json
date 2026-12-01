@@ -1,7 +1,7 @@
 {
   "license": {
     "type": "GPL-3.0",
-    "url": "https://github.com/OpenSourcereR-dev/ps5debug-NG/blob/main/LICENSE"
+    "url": "https://github.com/Pharaoh2k/ps5debug-NG/blob/main/LICENSE"
   },
   "id": "ps5debug-ng",
   "displayTitle": "ps5debug-NG",
@@ -9,8 +9,8 @@
   "authors": [
     "OpenSourcereR-dev"
   ],
-  "projectUrl": "https://github.com/OpenSourcereR-dev/ps5debug-NG",
-  "sourceRepo": "OpenSourcereR-dev/ps5debug-NG",
+  "projectUrl": "https://github.com/Pharaoh2k/ps5debug-NG",
+  "sourceRepo": "Pharaoh2k/ps5debug-NG",
   "toPort": 9021,
   "supportedFirmwares": [],
   "versions": [

@@ -33,7 +33,6 @@
       "isDefault": true,
       "isPreRelease": false,
       "changelog": [
-        "\u26a0 This is a pre-release version. Use with caution.",
         "Introduced configuration format v2, with separate config.ini and profiles.ini, automatic migration, and runtime reloads.",
         "Improved mount and launch recovery, including safer cleanup of sandbox layers and handling for M.2 storage.",
         "Made library scans more resilient to inaccessible folders and source changes.",
@@ -281,7 +280,6 @@
       "isDefault": false,
       "isPreRelease": false,
       "changelog": [
-        "\u26a0 This is a pre-release version. Use with caution.",
         "Fixed an issue with mounting backports from `/data/homebrew/backports` when using a custom `scan_path` list.",
         "Mount parameters from version 1.6 are now used for mounting ffpfsc.",
         "The ShadowMountPlus icon is no longer automatically created if the API is disabled in the configuration.",
@@ -299,7 +297,6 @@
       "isDefault": false,
       "isPreRelease": false,
       "changelog": [
-        "\u26a0 This is a pre-release version. Use with caution.",
         "This release focuses on installed PKG backports, safer suspend handling, faster storage operations, and runtime stability.",
         "Added external backport support for installed PS5 PKG games through native NSFS redirects.",
         "Backports are applied from `/data/homebrew/backports/<TITLE_ID>` immediately before the game process starts.",
@@ -682,5 +679,29 @@
   "license": {
     "type": "GPL-3.0",
     "url": "https://github.com/drakmor/ShadowMountPlus/blob/main/LICENSE"
-  }
+  },
+  "offlineCache": true,
+  "skippedReleases": [
+    "1.6beta10",
+    "1.6beta14-fix1",
+    "1.6beta9",
+    "1.6test11",
+    "1.6test12",
+    "1.6test13",
+    "1.6test15-fix1",
+    "1.6test8-fix1",
+    "1.7alpha1",
+    "1.7alpha10",
+    "1.7alpha11",
+    "1.7alpha12",
+    "1.7alpha13",
+    "1.7alpha13fix1",
+    "1.7alpha2",
+    "1.7alpha3",
+    "1.7alpha4",
+    "1.7alpha5",
+    "1.7alpha6",
+    "1.7alpha9",
+    "1.7beta1"
+  ]
 }

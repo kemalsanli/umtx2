@@ -185,6 +185,7 @@ import json
 import hashlib
 import re
 import subprocess
+import time
 from pathlib import Path
 from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -226,23 +227,78 @@ def calculate_file_hash(file_path: Path) -> str:
     return sha256_hash.hexdigest()
 
 
-def download_file(url: str, dest_path: Path) -> tuple[str, int]:
-    """Download a file from URL and return (hash, size)."""
-    print(f"  Downloading: {url}")
-    response = requests.get(url, stream=True, timeout=60)
-    response.raise_for_status()
+DOWNLOAD_ATTEMPTS = 3
+ELF_MAGIC = b"\x7fELF"
+MIN_PAYLOAD_BYTES = 1024  # anything smaller is an error page or an empty asset
 
+
+def download_file(url: str, dest_path: Path, expected_sha256: str = "") -> tuple[str, int]:
+    """Download a payload binary and return (hash, size).
+
+    Retries transient network errors. The file only lands at dest_path when it
+    passes every check: ELF magic (all payloads the PS5 loads are ELF, also the
+    .bin ones), a minimum size, and the sha256 published next to the asset when
+    the release ships one. Otherwise nothing is written and an error is raised,
+    so the caller keeps the versions it already has.
+    """
     temp_path = dest_path.with_suffix('.tmp')
-    with open(temp_path, 'wb') as f:
-        for chunk in response.iter_content(chunk_size=8192):
-            f.write(chunk)
+    last_error = None
+    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+        try:
+            print(f"  Downloading: {url}" + (f" (attempt {attempt})" if attempt > 1 else ""))
+            response = requests.get(url, stream=True, timeout=60)
+            response.raise_for_status()
+            with open(temp_path, 'wb') as f:
+                for chunk in response.iter_content(chunk_size=8192):
+                    f.write(chunk)
+            break
+        except requests.RequestException as e:
+            last_error = e
+            temp_path.unlink(missing_ok=True)
+            status = e.response.status_code if getattr(e, "response", None) is not None else None
+            if status is not None and 400 <= status < 500:
+                break  # 404 and friends will not fix themselves
+            if attempt < DOWNLOAD_ATTEMPTS:
+                time.sleep(5 * attempt)
+    if not temp_path.exists():
+        raise RuntimeError(f"download failed: {last_error}")
 
-    file_hash = calculate_file_hash(temp_path)
-    file_size = temp_path.stat().st_size
+    try:
+        file_size = temp_path.stat().st_size
+        with open(temp_path, 'rb') as f:
+            magic = f.read(4)
+        if magic != ELF_MAGIC:
+            raise RuntimeError(f"not an ELF file (starts with {magic!r})")
+        if file_size < MIN_PAYLOAD_BYTES:
+            raise RuntimeError(f"file too small ({file_size} bytes)")
+        file_hash = calculate_file_hash(temp_path)
+        if expected_sha256 and file_hash != expected_sha256:
+            raise RuntimeError(f"sha256 mismatch: got {file_hash}, release says {expected_sha256}")
+    except Exception:
+        temp_path.unlink(missing_ok=True)
+        raise
+
     temp_path.rename(dest_path)
-
-    print(f"  Saved: {dest_path.name} ({file_size} bytes, hash: {file_hash[:16]}...)")
+    verified = " sha256 verified," if expected_sha256 else ""
+    print(f"  Saved: {dest_path.name} ({file_size} bytes,{verified} hash: {file_hash[:16]}...)")
     return file_hash, file_size
+
+
+def fetch_published_sha256(assets: List[Dict], file_name: str) -> str:
+    """Return the sha256 a release publishes for file_name, or "" if none.
+
+    Looks for a sidecar asset named '<file_name>.sha256' (as kstuff-ng ships).
+    Its first token must be a 64-character hex digest.
+    """
+    sidecar = next((a for a in assets if a.get('name') == file_name + '.sha256'), None)
+    if not sidecar or not sidecar.get('url'):
+        return ""
+    response = requests.get(sidecar['url'], timeout=30)
+    response.raise_for_status()
+    token = response.text.strip().split()[0].lower() if response.text.strip() else ""
+    if not re.fullmatch(r"[0-9a-f]{64}", token):
+        raise RuntimeError(f"unreadable sha256 sidecar for {file_name}: {response.text[:80]!r}")
+    return token
 
 
 def parse_changelog(release_body: str) -> List[str]:
@@ -514,6 +570,11 @@ def update_payload_from_github_release(payload_config: Dict, metadata: Dict) -> 
     # Preserve existing versions from metadata to prevent data loss
     existing_versions = {v['version']: v for v in metadata.get('versions', [])}
 
+    # Releases already seen without a usable asset (e.g. zip-only): remembered
+    # in metadata so they are not looked up again on every run.
+    known_skipped = set(metadata.get('skippedReleases', []))
+    skipped = set()
+
     # Step 1: Get release list (tagName, name, isPrerelease only)
     releases = get_github_releases(repo)
     if not releases:
@@ -524,6 +585,27 @@ def update_payload_from_github_release(payload_config: Dict, metadata: Dict) -> 
         tag = release.get('tagName', '')
         version = tag.lstrip('v')
         is_prerelease = release.get('isPrerelease', False)
+
+        if tag in known_skipped and version not in existing_versions:
+            skipped.add(tag)
+            continue
+
+        # Known version with its binary on disk: reuse it and skip the
+        # per-release API call (that call per release, twice a day, was most
+        # of the updater's traffic). Only the pre-release flag can change.
+        known = existing_versions.get(version)
+        if known and known.get('fileName') and (PAYLOADS_DIR / payload_id / version / known['fileName']).exists():
+            reused = dict(known)
+            reused['isPreRelease'] = is_prerelease
+            pre_warning = "⚠ This is a pre-release version. Use with caution."
+            changelog = list(reused.get('changelog') or [])
+            if is_prerelease and pre_warning not in changelog:
+                changelog.insert(0, pre_warning)
+            elif not is_prerelease and pre_warning in changelog:
+                changelog.remove(pre_warning)
+            reused['changelog'] = changelog
+            versions.append(reused)
+            continue
 
         # Step 2: Get release details (body, url, assets, publishedAt) via gh release view
         details = get_release_details(repo, tag)
@@ -547,6 +629,7 @@ def update_payload_from_github_release(payload_config: Dict, metadata: Dict) -> 
                 versions.append(existing_versions[version])
             else:
                 print(f"  No assets found for {repo}@{tag}")
+                skipped.add(tag)
             continue
 
         matched = match_asset(assets, pattern)
@@ -557,6 +640,7 @@ def update_payload_from_github_release(payload_config: Dict, metadata: Dict) -> 
                 versions.append(existing_versions[version])
             else:
                 print(f"  No matching asset for pattern '{pattern}' in {repo}@{tag}")
+                skipped.add(tag)
             continue
 
         file_name = matched['name']
@@ -582,7 +666,8 @@ def update_payload_from_github_release(payload_config: Dict, metadata: Dict) -> 
             file_size = existing_size
         else:
             try:
-                file_hash, file_size = download_file(download_url, dest_path)
+                expected_sha256 = fetch_published_sha256(assets, file_name)
+                file_hash, file_size = download_file(download_url, dest_path, expected_sha256)
             except Exception as e:
                 print(f"  Error downloading {file_name}: {e}")
                 # Preserve existing version if download fails
@@ -623,6 +708,11 @@ def update_payload_from_github_release(payload_config: Dict, metadata: Dict) -> 
             'isPreRelease': is_prerelease,
             'changelog': changelog
         })
+
+    if skipped:
+        metadata['skippedReleases'] = sorted(skipped)
+    else:
+        metadata.pop('skippedReleases', None)
 
     # PRESERVE: Add versions from existing metadata that weren't found in GitHub releases.
     # This prevents data loss when releases are deleted/pruned from the upstream repo.
@@ -824,6 +914,7 @@ def generate_payload_map_js(payloads_config: List[Dict]) -> str:
     lines.append(" * @property {number} [toPort]")
     lines.append(" * @property {string} [customAction]")
     lines.append(" * @property {boolean} [willHideEveryTime]")
+    lines.append(" * @property {boolean} [offlineCache]")
     lines.append(" * @property {boolean} visible")
     lines.append(" */")
     lines.append("")
@@ -888,6 +979,9 @@ def generate_payload_map_js(payloads_config: List[Dict]) -> str:
         if payload.get('willHideEveryTime'):
             lines.append("        willHideEveryTime: true,")
 
+        if payload.get('offlineCache'):
+            lines.append("        offlineCache: true,")
+
         lines.append("        visible: true")
         lines.append("    },")
 
@@ -923,6 +1017,15 @@ def main():
 
         # Load existing metadata
         metadata = load_metadata(payload_id)
+
+        # Deprecated payloads (dead or superseded source) are never fetched:
+        # keep what is on disk and make no network request at all.
+        if payload.get('deprecated'):
+            print(f"  Deprecated, skipping fetch: {payload.get('deprecatedReason', 'no reason given')}")
+            payload['versions'] = metadata.get('versions', [])
+            payload['supportedFirmwares'] = metadata.get('supportedFirmwares', payload.get('supportedFirmwares', []))
+            payload['license'] = metadata.get('license', payload.get('license', {}))
+            continue
         
         # Detect license
         license_info = detect_license(
@@ -961,6 +1064,12 @@ def main():
         metadata['sourceRepo'] = payload.get('sourceRepo', '')
         if 'toPort' in payload:
             metadata['toPort'] = payload['toPort']
+        # offlineCache drives which default versions go into cache.appcache
+        # (appcache_manifest_generator.py reads it from metadata.json).
+        if payload.get('offlineCache'):
+            metadata['offlineCache'] = True
+        else:
+            metadata.pop('offlineCache', None)
 
         # Update metadata with all version info
         metadata['versions'] = versions
@@ -1006,6 +1115,7 @@ def main():
                         'versions': orphan_meta.get('versions', []),
                         'supportedFirmwares': orphan_meta.get('supportedFirmwares', []),
                         'willHideEveryTime': orphan_meta.get('willHideEveryTime', False),
+                        'offlineCache': orphan_meta.get('offlineCache', False),
                     }
                     if orphan_meta.get('toPort'):
                         orphan_entry['toPort'] = orphan_meta['toPort']

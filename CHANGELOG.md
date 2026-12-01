@@ -6,14 +6,38 @@ This is a custom fork of [idlesauce/umtx2](https://github.com/idlesauce/umtx2). 
 
 ## [Unreleased]
 
+### Fixed
+- **Offline jailbreak and payloads now work.** The in-browser elfldr (`payloads/elfldr/latest/`) was never in the AppCache, so without internet the jailbreak could not load elfldr and every payload failed. It is now always cached. Verified on a PS5 with the host unreachable
+- **Smaller, reliable AppCache.** The cache held the default version of every payload (~45 MB) and failed to install on the console. It now holds a fixed offline set of ~15.5 MB: Payload Manager, ShadowMountPlus, kstuff-ng, ftpsrv and etaHEN. Other payloads still load from the host when online
+- A browser crash after the kernel exploit no longer re-runs the exploit on reload (the autorun flag is cleared as soon as the kernel exploit succeeds)
+
 ### Added
+- **kstuff-ng** — FPKG enabler by EchoStretch with drakmor's integrated work (FW 1.00–13.60)
+- **Run Payload Manager after jailbreak** — switch on the landing page; sends Payload Manager after a fresh jailbreak so its own autoload list runs
+- **Offline tags** — payloads available offline are tagged and listed first
+- **`offlineCache` / `deprecated` flags** in `.github/payloads.yaml`
 - **Sonic Loader** — Web-based PS5 management dashboard by soniciso. Launch games, manage cheats, install homebrew and PKGs, transfer files, fan control, and offline account activation from a browser UI on port 6969. Self-contained — bundles voidwhisper's Lapy JB Daemon, so etaHEN is no longer required for app jailbreaking. Version 1.5.6 included
+
+### Changed
+- Payload order: Payload Manager, ShadowMountPlus, kstuff-ng, ftpsrv, etaHEN first; ELF Loader is hidden (it is loaded automatically)
+- Clear error when a payload outside the offline set is sent without internet; payload downloads time out after 20 s instead of blocking the queue
+- ps5debug-NG source moved to `Pharaoh2k/ps5debug-NG`
+
+### Updater
+- Downloads are retried on network errors and accepted only if they are ELF files and match the release's `.sha256` when one is published
+- Known versions and zip-only releases are no longer re-queried on every run (ShadowMountPlus alone went from 55 API calls per run to 0)
+- `deprecated` payloads are never fetched; `kstuff-lite-1200-only` is deprecated (its release asset returns 404)
+- The deploy fails instead of publishing an AppCache over the 16 MB budget measured on the console
+
 
 ### Notes
 - Sonic Loader is hosted on a Gitea instance (`git.earthonion.com`) behind an Anubis anti-bot gate, so it cannot be auto-updated by the twice-daily workflow. It is configured as a `direct` payload and must be bumped manually when new releases land
 
 ### Credits
 - Thanks to soniciso and the earthonion PS5 community for Sonic Loader, and to VoidWhisper for the Lapy JB Daemon
+- Thanks to EchoStretch, sleirsgoevy, drakmor, AsakuraFuuko, zecoxao, flatz, idlesauce, buzzer-re, Al-Azif and ArkSama for kstuff-ng
+- Thanks to itsPLK and owendswang for Payload Manager, the base of the offline workflow
+- README credits added for payloads that were already shipped: ps5debug-NG (OpenSourcereR-dev), ps5-hen (cragson), kstuff-toggle (EchoStretch, john-tornblom), ps5-versions (SiSTR0), ps5-remoteplay-get-pin (idlesauce)
 
 ---
 

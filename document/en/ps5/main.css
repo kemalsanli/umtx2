@@ -121,6 +121,12 @@ a:focus {
     margin-left: 0.5rem;
 }
 
+/* "Offline" tag next to the version in the post-JB payloads view */
+.offline-badge-inline {
+    margin-left: 0.5rem;
+    vertical-align: middle;
+}
+
 /* Version selector dropdown for multi-version payloads */
 .version-selector {
     font-size: 0.7em;
@@ -1141,6 +1147,85 @@ body.jailbreak-active .top-right-buttons {
     font-weight: 600;
     line-height: 1.2;
     white-space: nowrap;
+}
+
+/* Offline badge: the active version is in the appcache */
+.offline-badge {
+    background-color: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
+    border: 1px solid rgba(76, 175, 80, 0.4);
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* Landing page startup card (Run Payload Manager after jailbreak) */
+.startup-card {
+    display: flex;
+    align-items: center;
+    width: 50%;
+    box-sizing: border-box;
+    margin: 0.9rem 0.2rem 0.2rem;
+    padding: 0.7rem 1.2rem;
+    border-radius: 1.25rem;
+    background: var(--surface-color-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+    color: var(--text-color-secondary);
+    cursor: pointer;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.startup-card:hover,
+.startup-card:focus {
+    outline: none;
+    background: var(--surface-color-primary);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Spacing via margins, not flex gap: older PS5 WebKit lacks flexbox gap */
+.startup-card-text {
+    flex-grow: 1;
+    text-align: left;
+    margin-right: 1rem;
+    font-size: 1rem;
+}
+
+.startup-card-switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 42px;
+    height: 24px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    transition: background-color 0.25s ease;
+}
+
+.startup-card-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--text-color-tertiary);
+    transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+.startup-card.on {
+    color: var(--text-color-primary);
+}
+
+.startup-card.on .startup-card-switch {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.startup-card.on .startup-card-knob {
+    transform: translateX(18px);
+    background: var(--text-color-primary);
 }
 
 .btn:hover .prerelease-badge {

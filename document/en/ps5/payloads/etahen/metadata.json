@@ -390,5 +390,6 @@
         "**Important**: etaHEN is currently separated into a payload with and without cheats, this is because the cheats are currently interfering with homebrew apps requesting to be jailbroken so until we fix that issue if you want to use HB apps like the store use etaHEN without cheats"
       ]
     }
-  ]
+  ],
+  "offlineCache": true
 }

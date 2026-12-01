@@ -38,6 +38,12 @@
             <a tabindex="0" class="btn fw-bold" id="run-jb" onclick="run()">Jailbreak</a>
             <a tabindex="0" class="btn" style="padding: 0.5rem 2rem; font-size: 1rem;" id="run-wk-only"
                 onclick="run(true)">Webkit-only (sender)</a>
+            <!-- Startup option, rendered by renderAutoLaunchCard() (hidden if Payload Manager is missing) -->
+            <a tabindex="0" role="switch" aria-checked="false" id="autolaunch-card" class="startup-card"
+                style="display: none;" onclick="toggleAutoLaunchPayloadManager()">
+                <span class="startup-card-text">Run Payload Manager after jailbreak</span>
+                <span class="startup-card-switch"><span class="startup-card-knob"></span></span>
+            </a>
             <div class="credits-link">
                 Based on <a href="https://github.com/idlesauce/umtx2" target="_blank" class="credits-author">UMTX2</a> by <a href="https://github.com/idlesauce" target="_blank" class="credits-author">idlesauce</a>
             </div>
@@ -222,6 +228,7 @@
         } else {
             document.getElementById("current-fw").innerHTML = "N/A (not PS5)";
         }
+        renderAutoLaunchCard();
         registerAppCacheEventHandlers();
         registerL2ButtonHandler();
         registerKonamiCode();

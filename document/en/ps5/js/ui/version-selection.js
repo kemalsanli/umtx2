@@ -142,8 +142,9 @@ async function showSettingsVersionPage(payload) {
                 cardBadges.appendChild(preReleaseBadge);
             }
 
-            // Cached (offline) badge for default versions
-            if (ver.isDefault === true) {
+            // Cached (offline) badge: only the default version of offlineCache
+            // payloads is in the appcache
+            if (ver.isDefault === true && payload.offlineCache) {
                 var cachedBadge = document.createElement('span');
                 cachedBadge.className = 'version-card-cached-badge';
                 cachedBadge.textContent = 'Cached';

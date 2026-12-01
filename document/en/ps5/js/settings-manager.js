@@ -88,6 +88,66 @@ function setSelectedVersion(payloadId, version) {
 }
 
 /**
+ * Whether Payload Manager is sent automatically after a jailbreak.
+ * Off by default.
+ * @returns {boolean}
+ */
+function isAutoLaunchPayloadManager() {
+    try {
+        return localStorage.getItem(window.SETTINGS_AUTOLAUNCH_PLDMGR) === "true";
+    } catch (e) {
+        return false;
+    }
+}
+
+/**
+ * @param {boolean} enabled
+ */
+function setAutoLaunchPayloadManager(enabled) {
+    try {
+        localStorage.setItem(window.SETTINGS_AUTOLAUNCH_PLDMGR, enabled ? "true" : "false");
+    } catch (e) {
+        console.error("Error saving auto-launch setting:", e);
+    }
+}
+
+/**
+ * Whether the active version of a payload is in the offline (app)cache:
+ * the payload is marked offlineCache and its default version is selected.
+ * @param {Object} payload
+ * @returns {boolean}
+ */
+function isAvailableOffline(payload) {
+    if (!payload.offlineCache || !payload.versions) return false;
+    var active = resolveActiveVersion(payload).version;
+    var def = payload.versions.find(function (v) { return v.isDefault; });
+    return !!def && def.version === active;
+}
+
+/**
+ * payload_map in display order: payloads available offline first, then the
+ * rest; inside each group by PAYLOAD_DISPLAY_ORDER, unknown ids last in
+ * payload_map order.
+ * @returns {Object[]}
+ */
+function getOrderedPayloads() {
+    var order = window.PAYLOAD_DISPLAY_ORDER || [];
+    var keyed = payload_map.map(function (p, index) {
+        var rank = order.indexOf(p.id);
+        return {
+            payload: p,
+            offline: isAvailableOffline(p) ? 0 : 1,
+            rank: rank === -1 ? order.length : rank,
+            index: index
+        };
+    });
+    keyed.sort(function (a, b) {
+        return (a.offline - b.offline) || (a.rank - b.rank) || (a.index - b.index);
+    });
+    return keyed.map(function (k) { return k.payload; });
+}
+
+/**
  * Resolve the active version info for a payload.
  * Returns filePath (new v2 format) with fallback to fileName (legacy).
  * @param {Object} payload
@@ -133,6 +193,10 @@ window.setPayloadVisible = setPayloadVisible;
 window.getSelectedVersion = getSelectedVersion;
 window.setSelectedVersion = setSelectedVersion;
 window.resolveActiveVersion = resolveActiveVersion;
+window.isAutoLaunchPayloadManager = isAutoLaunchPayloadManager;
+window.setAutoLaunchPayloadManager = setAutoLaunchPayloadManager;
+window.isAvailableOffline = isAvailableOffline;
+window.getOrderedPayloads = getOrderedPayloads;
 
 // Load settings on script init
 loadSettings();

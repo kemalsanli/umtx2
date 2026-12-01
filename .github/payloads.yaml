@@ -18,6 +18,13 @@
 #   supportedFirmwares: List of supported firmware version prefixes (e.g., ["3.", "4.", "5."])
 #   license:           {type: SPDX-ID, url: license-url} - auto-detected if empty
 #   manualVersions:    Required for 'direct' sourceType - list of version entries
+#   offlineCache:      true = the default version goes into cache.appcache and works
+#                      offline. Keep this set small: the appcache downloads all or
+#                      nothing, and every listed byte is fetched on each update.
+#                      Payloads without it still work online.
+#   deprecated:        true = dead or superseded source. The updater makes no network
+#                      request for it and keeps the files and metadata it has.
+#   deprecatedReason:  one line saying why (shown in the updater log)
 #
 # Adding a new payload via PR:
 #   1. Add your entry below following the appropriate pattern (A, B, or C)
@@ -54,6 +61,7 @@ payloads:
     sourceType: github-release
     sourceRepo: etaHEN/etaHEN
     sourcePattern: etaHEN-*.bin
+    offlineCache: true
     toPort: 9021
     supportedFirmwares: ["3.", "4.", "5."]
     license:
@@ -86,6 +94,7 @@ payloads:
     sourceType: github-release
     sourceRepo: ps5-payload-dev/ftpsrv
     sourcePattern: ftpsrv-ps5*.elf
+    offlineCache: true
     toPort: 9021
     supportedFirmwares: []
     license:
@@ -152,6 +161,9 @@ payloads:
     sourceType: github-release
     sourceRepo: ps5-payload-dev/elfldr
     sourcePattern: elfldr-ps5*.elf
+    # Loaded automatically right after the kernel exploit (payloads/elfldr/latest/).
+    # Running another copy in the browser from the list crashed it, so never list it.
+    willHideEveryTime: true
     supportedFirmwares: []
     license:
       type: ""
@@ -193,15 +205,15 @@ payloads:
     description: PS5 debugger payload - userland TCP wire-protocol server hosted inside SceShellCore (successor to GoldHEN/ps5debug)
     authors:
       - OpenSourcereR-dev
-    projectUrl: https://github.com/OpenSourcereR-dev/ps5debug-NG
+    projectUrl: https://github.com/Pharaoh2k/ps5debug-NG
     sourceType: github-release
-    sourceRepo: OpenSourcereR-dev/ps5debug-NG
+    sourceRepo: Pharaoh2k/ps5debug-NG
     sourcePattern: ps5debug-NG*.elf
     toPort: 9021
     supportedFirmwares: []
     license:
       type: "GPL-3.0"
-      url: "https://github.com/OpenSourcereR-dev/ps5debug-NG/blob/main/LICENSE"
+      url: "https://github.com/Pharaoh2k/ps5debug-NG/blob/main/LICENSE"
 
   # --- ps5debug-dizz: Open source debugger by DizzRL ---
   - id: ps5debug-dizz
@@ -274,6 +286,7 @@ payloads:
     sourceType: github-release
     sourceRepo: drakmor/ShadowMountPlus
     sourcePattern: shadowmount*.elf
+    offlineCache: true
     toPort: 9021
     supportedFirmwares: ["3.", "4.", "5."]
     license:
@@ -346,6 +359,8 @@ payloads:
     toPort: 9021
     supportedFirmwares: ["12."]
     willHideEveryTime: true
+    deprecated: true
+    deprecatedReason: "Release asset kstuff-12.00-only.elf returns 404 upstream (checked 2026-12-01)"
     license:
       type: ""
       url: ""
@@ -355,6 +370,35 @@ payloads:
         url: https://github.com/drakmor/kstuff-lite/releases/download/1.1-dr/kstuff-12.00-only.elf
         isDefault: true
         releaseDate: 2026-03-29
+
+  # --- kstuff-ng: FPKG enabler (successor of kstuff / kstuff-lite) ---
+  # EchoStretch repo with drakmor's integrated work; supports FW 1.00-13.60.
+  # Releases also ship kstuff.elf.sha256, so the pattern is the EXACT asset name
+  # (fail-closed in match_asset, never falls back to another file).
+  - id: kstuff-ng
+    displayTitle: kstuff-ng
+    description: FPKG enabler - successor of kstuff and kstuff-lite (FW 1.00-13.60)
+    authors:
+      - EchoStretch
+      - sleirsgoevy
+      - drakmor
+      - AsakuraFuuko
+      - zecoxao
+      - flatz
+      - idlesauce
+      - buzzer-re
+      - Al-Azif
+      - ArkSama
+    projectUrl: https://github.com/EchoStretch/kstuff-ng
+    sourceType: github-release
+    sourceRepo: EchoStretch/kstuff-ng
+    sourcePattern: kstuff.elf
+    offlineCache: true
+    toPort: 9021
+    supportedFirmwares: []
+    license:
+      type: "GPL-3.0"
+      url: "https://github.com/EchoStretch/kstuff-ng/blob/main/LICENSE"
 
   # --- Payload Manager: Web-based payload import & autoload dashboard ---
   # On-console PS5 homebrew (pldmgr.elf) with a browser UI to import payloads
@@ -370,6 +414,7 @@ payloads:
     sourceType: github-release
     sourceRepo: itsPLK/ps5-payload-manager
     sourcePattern: pldmgr*.elf
+    offlineCache: true
     toPort: 9021
     supportedFirmwares: []
     license:

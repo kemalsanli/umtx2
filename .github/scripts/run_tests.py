@@ -288,10 +288,13 @@ def test_appcache():
     errors = []
     missing_files = []
     
-    for file_ref in cached_files[:30]:  # Check first 30 to avoid long output
-        file_path = BASE_DIR / file_ref
+    total_bytes = 0
+    for file_ref in cached_files:
+        file_path = BASE_DIR / ("index.html" if file_ref == "/" else file_ref)
         if not file_path.exists():
             missing_files.append(file_ref)
+        else:
+            total_bytes += file_path.stat().st_size
     
     if missing_files:
         errors.append(f"cache.appcache references missing files:\n  - " + "\n  - ".join(missing_files))
@@ -310,11 +313,30 @@ def test_appcache():
     for key_file in key_files:
         if not any(key_file in f for f in cached_files):
             errors.append(f"cache.appcache missing key file: {key_file}")
+
+    # main.js loads this elfldr inside the browser after the kernel exploit;
+    # without it in the appcache the jailbreak cannot load payloads offline.
+    if "payloads/elfldr/latest/elfldr-ps5.elf" not in cached_files:
+        errors.append("cache.appcache missing payloads/elfldr/latest/elfldr-ps5.elf")
+
+    # Measured PS5 limit: 15.5 MB installs, 19.5 MB fails (see the generator)
+    budget = 16 * 1000 * 1000
+    if total_bytes > budget:
+        errors.append(f"cache.appcache lists {total_bytes / 1e6:.2f} MB, over the {budget / 1e6:.0f} MB budget")
+
+    # Every offlineCache payload's default version must be cached
+    for meta_file in sorted(PAYLOADS_DIR.glob("*/metadata.json")):
+        meta = json.loads(meta_file.read_text())
+        if not meta.get("offlineCache"):
+            continue
+        defaults = [v for v in meta.get("versions", []) if v.get("isDefault")]
+        if defaults and defaults[0].get("filePath") not in cached_files:
+            errors.append(f"offlineCache payload '{meta.get('id')}' default version not in cache.appcache")
     
     if errors:
         raise AssertionError("\n".join(errors))
     
-    print_success(f"cache.appcache is valid ({len(cached_files)} files cached)")
+    print_success(f"cache.appcache is valid ({len(cached_files)} files, {total_bytes / 1e6:.2f} MB)")
 
 def test_global_functions():
     """Test that required global functions are exported."""

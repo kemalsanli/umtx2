@@ -19,7 +19,8 @@ A web-based PS5 jailbreak host. Open it in your PS5 browser, pick your firmware,
 - **Firmware compatibility checks** — Warns you if a payload doesn't match your firmware
 - **Settings & developer options** — Fine-tune your experience, hide payloads you don't use, enable debug mode
 - **PS5-optimized UI** — Designed for DualSense navigation and the PS5 browser
-- **Offline support** — AppCache lets you use it without an internet connection after the first load
+- **Offline support** — After the first load the jailbreak works without internet. Payload Manager, ShadowMountPlus, kstuff-ng, ftpsrv and etaHEN are cached for offline use (tagged "Offline"); other payloads load from the host when online
+- **Run Payload Manager after jailbreak** — Optional switch on the landing page; Payload Manager then runs its own autoload list
 
 ## Supported Firmwares
 
@@ -29,7 +30,7 @@ A web-based PS5 jailbreak host. Open it in your PS5 browser, pick your firmware,
 
 20+ payloads ready to go:
 
-etaHEN, elfldr, ftpsrv, websrv, gdbsrv, klogsrv, shsrv, ps5debug, ps5debug-dizz, byepervisor, backpork, kstuff, kstuff-toggle, libhijacker, ps5-versions, rp-get-pin, ShadowMountPlus, VoidShell, Sonic Loader, Payload Manager, Elf Arsenal, UDS Trophy Unlocker, PS5 DPI v2, nanoDNS, and more.
+etaHEN, kstuff-ng, elfldr, ftpsrv, websrv, gdbsrv, klogsrv, shsrv, ps5debug, ps5debug-dizz, ps5debug-NG, ps5-hen, byepervisor, backpork, kstuff, kstuff-toggle, libhijacker, ps5-versions, rp-get-pin, ShadowMountPlus, VoidShell, Sonic Loader, Payload Manager, Elf Arsenal, UDS Trophy Unlocker, PS5 DPI v2, nanoDNS, and more.
 
 ## How to Use
 
@@ -66,8 +67,14 @@ Additional credits to the PS5 homebrew community and all payload developers whos
 - **[etaHEN](https://github.com/etaHEN/etaHEN)** — [LightningMods](https://github.com/LightningMods), [Buzzer](https://github.com/Buzzer), [sleirsgoevy](https://github.com/sleirsgoevy), [ChendoChap](https://github.com/ChendoChap), [astrelsky](https://github.com/astrelsky), [illusion](https://github.com/illusion), [CTN](https://github.com/CTN), [SiSTR0](https://github.com/SiSTR0), [Nomadic](https://github.com/Nomadic)
 - **ps5-payload-dev** — [john-tornblom](https://github.com/john-tornblom) ([websrv](https://github.com/ps5-payload-dev/websrv), [ftpsrv](https://github.com/ps5-payload-dev/ftpsrv), [klogsrv](https://github.com/ps5-payload-dev/klogsrv), [shsrv](https://github.com/ps5-payload-dev/shsrv), [gdbsrv](https://github.com/ps5-payload-dev/gdbsrv), [elfldr](https://github.com/ps5-payload-dev/elfldr))
 - **[ps5debug](https://github.com/idlesauce/ps5debug)** — [SiSTR0](https://github.com/SiSTR0), ctn123, [Dizz](https://github.com/Dizz), [golden](https://github.com/golden), [idlesauce](https://github.com/idlesauce)
+- **[ps5debug-NG](https://github.com/Pharaoh2k/ps5debug-NG)** — [OpenSourcereR-dev](https://github.com/OpenSourcereR-dev) (repository now at [Pharaoh2k](https://github.com/Pharaoh2k))
+- **[ps5-hen](https://github.com/cragson/ps5-hen)** — [cragson](https://github.com/cragson)
+- **[ps5-versions](https://github.com/SiSTR0/ps5-versions)** — [SiSTR0](https://github.com/SiSTR0)
+- **[ps5-remoteplay-get-pin](https://github.com/idlesauce/ps5-remoteplay-get-pin)** — [idlesauce](https://github.com/idlesauce)
 - **[ps5-kstuff](https://github.com/EchoStretch/kstuff)** — [sleirsgoevy](https://github.com/sleirsgoevy), [EchoStretch](https://github.com/EchoStretch), [john-tornblom](https://github.com/john-tornblom), [LightningMods](https://github.com/LightningMods), [BestPig](https://github.com/BestPig), [zecoxao](https://github.com/zecoxao), [buzzer-re](https://github.com/buzzer-re)
 - **[kstuff-lite](https://github.com/drakmor/kstuff-lite)** — [drakmor](https://github.com/drakmor) (Performance optimized fork)
+- **[kstuff-ng](https://github.com/EchoStretch/kstuff-ng)** — [EchoStretch](https://github.com/EchoStretch), [sleirsgoevy](https://github.com/sleirsgoevy), [drakmor](https://github.com/drakmor), [AsakuraFuuko](https://github.com/AsakuraFuuko), [zecoxao](https://github.com/zecoxao), [flatz](https://github.com/flatz), [idlesauce](https://github.com/idlesauce), [buzzer-re](https://github.com/buzzer-re), [Al-Azif](https://github.com/Al-Azif), [ArkSama](https://github.com/ArkSama) (FPKG enabler for FW 1.00–13.60)
+- **[kstuff-toggle](https://github.com/EchoStretch/kstuff-toggle)** — [EchoStretch](https://github.com/EchoStretch), [john-tornblom](https://github.com/john-tornblom)
 - **[ShadowMountPlus](https://github.com/drakmor/ShadowMountPlus)** — [drakmor](https://github.com/drakmor), [VoidWhisper](https://github.com/VoidWhisper), [BestPig](https://github.com/BestPig), [EchoStretch](https://github.com/EchoStretch), [Gezine](https://github.com/Gezine), [earthonion](https://github.com/earthonion), [LightningMods](https://github.com/LightningMods), [john-tornblom](https://github.com/john-tornblom)
 - **[nanoDNS](https://github.com/drakmor/nanoDNS)** — [drakmor](https://github.com/drakmor) (PS4/PS5 DNS proxy — blocks PSN/update domains, forwards the rest to upstream resolvers)
 - **VoidShell** — [VoidWhisper](https://github.com/VoidWhisper) ([Ko-fi](https://ko-fi.com/voidwhisper))

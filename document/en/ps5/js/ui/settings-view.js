@@ -30,7 +30,40 @@ function closeSettings() {
 }
 
 /**
- * Pre-fetch non-default payload versions into browser HTTP cache.
+ * Render the "Auto-launch Payload Manager" card on the landing page.
+ * The card stays hidden when payload_map has no Payload Manager entry.
+ */
+function renderAutoLaunchCard() {
+    var card = document.getElementById("autolaunch-card");
+    if (!card) return;
+    var hasPayloadManager = payload_map.some(function (p) { return p.id === PAYLOAD_MANAGER_ID; });
+    if (!hasPayloadManager) {
+        card.style.display = "none";
+        return;
+    }
+    var enabled = isAutoLaunchPayloadManager();
+    card.style.display = "";
+    // add/remove rather than toggle(name, force): older WebKit ignores force
+    if (enabled) {
+        card.classList.add("on");
+    } else {
+        card.classList.remove("on");
+    }
+    card.setAttribute("aria-checked", enabled ? "true" : "false");
+}
+
+/**
+ * Flip the auto-launch setting (landing page card click / Cross button).
+ */
+function toggleAutoLaunchPayloadManager() {
+    var enabled = !isAutoLaunchPayloadManager();
+    setAutoLaunchPayloadManager(enabled);
+    renderAutoLaunchCard();
+    showToast(enabled ? "Payload Manager will launch after jailbreak" : "Payload Manager auto-launch off", TOAST_SUCCESS_TIMEOUT);
+}
+
+/**
+ * Pre-fetch explicitly selected non-default payload versions into the browser HTTP cache (best effort).
  * Iterates over all visible payloads and fetches selected non-default versions.
  * This is fire-and-forget - errors are silently ignored.
  */
@@ -51,7 +84,9 @@ function preFetchSelectedPayloads() {
             continue;
         }
         
-        // Skip default versions (already in AppCache)
+        // Only pre-fetch versions the user picked explicitly. Default versions
+        // are either in the appcache (offlineCache payloads) or fetched on
+        // demand online; pre-fetching all of them would undo the small cache.
         // Find the actual version object to check isDefault flag
         var isDefault = false;
         if (payload.versions && payload.versions.length > 0) {
@@ -93,8 +128,13 @@ function populateSettingsGrid() {
         grid.removeChild(grid.firstChild);
     }
 
-    for (var i = 0; i < payload_map.length; i++) {
-        var payload = payload_map[i];
+    var orderedPayloads = getOrderedPayloads();
+    for (var i = 0; i < orderedPayloads.length; i++) {
+        var payload = orderedPayloads[i];
+        // willHideEveryTime payloads never appear in the UI (README)
+        if (payload.willHideEveryTime) {
+            continue;
+        }
         var visible = isPayloadVisible(payload.id);
         var activeVersionInfo = resolveActiveVersion(payload);
         var activeVersion = activeVersionInfo.version;
@@ -116,6 +156,14 @@ function populateSettingsGrid() {
         versionBadge.className = "payload-badge version-badge";
         versionBadge.textContent = "v" + activeVersion;
         badgeContainer.appendChild(versionBadge);
+
+        // Offline badge - active version is in the appcache
+        if (isAvailableOffline(payload)) {
+            var offlineBadge = document.createElement("span");
+            offlineBadge.className = "payload-badge offline-badge";
+            offlineBadge.textContent = "Offline";
+            badgeContainer.appendChild(offlineBadge);
+        }
 
         // Firmware compatibility badge
         var isCompatible = isFirmwareCompatible(payload);
@@ -331,6 +379,8 @@ async function refreshPayloads() {
 
 // Export to global scope
 window.openSettings = openSettings;
+window.renderAutoLaunchCard = renderAutoLaunchCard;
+window.toggleAutoLaunchPayloadManager = toggleAutoLaunchPayloadManager;
 window.closeSettings = closeSettings;
 window.populateSettingsGrid = populateSettingsGrid;
 window.refreshPayloads = refreshPayloads;

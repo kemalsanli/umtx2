@@ -2,6 +2,7 @@ import os
 import hashlib
 import argparse
 import re
+import json
 
 def calculate_file_hash(file_path):
     sha256_hash = hashlib.sha256()
@@ -10,48 +11,61 @@ def calculate_file_hash(file_path):
         sha256_hash.update(data)
     return sha256_hash.hexdigest()
 
-def extract_default_versions_from_payload_map(directory_path):
-    """Extract file paths of default versions from payload_map.js.
-    
-    Parses payload_map.js to find all version entries where isDefault: true,
-    and returns a set of their filePath values for fast lookup during manifest
-    generation. This reduces the appcache from ~40+ payload files to ~16
-    (one default version per payload), cutting initial download size by ~60%.
-    
+def extract_offline_payload_paths(directory_path):
+    """Return the filePaths of the payload binaries that belong in the appcache.
+
+    Only payloads marked `offlineCache: true` in .github/payloads.yaml (copied
+    into payloads/<id>/metadata.json by update_payloads.py) are cached, and
+    only their default version. The appcache downloads all or nothing, so
+    caching every payload (~45 MB) made it fragile; the rest still work online.
+
     Args:
-        directory_path: The directory containing payload_map.js
-        
+        directory_path: The directory containing the payloads/ folder
+
     Returns:
-        set: A set of filePath strings for default versions.
-             e.g. {"payloads/etahen/2.4b/etaHEN-2.4B.bin", ...}
+        set: filePath strings, e.g. {"payloads/etahen/2.5B/etaHEN-2.5B.bin", ...}
     """
-    payload_map_path = os.path.join(directory_path, "payload_map.js")
-    if not os.path.exists(payload_map_path):
-        return set()
-    
-    with open(payload_map_path, "r") as f:
-        content = f.read()
-    
-    default_paths = set()
-    
-    # Find version object blocks that contain isDefault: true.
-    # Version objects in payload_map.js are flat (no nested {}) so [^{}]*
-    # safely matches their entire content without crossing object boundaries.
-    for match in re.finditer(r'\{[^{}]*version:\s*"[^"]*"[^{}]*\}', content, re.DOTALL):
-        block = match.group(0)
-        if re.search(r'isDefault:\s*true', block):
-            fp_match = re.search(r'filePath:\s*"([^"]*)"', block)
-            if fp_match and fp_match.group(1):
-                default_paths.add(fp_match.group(1))
-    
-    return default_paths
+    payloads_dir = os.path.join(directory_path, "payloads")
+    offline_paths = set()
+    if not os.path.isdir(payloads_dir):
+        return offline_paths
+
+    for payload_id in sorted(os.listdir(payloads_dir)):
+        metadata_path = os.path.join(payloads_dir, payload_id, "metadata.json")
+        if not os.path.isfile(metadata_path):
+            continue
+        with open(metadata_path, "r") as f:
+            metadata = json.load(f)
+        if not metadata.get("offlineCache"):
+            continue
+        defaults = [v for v in metadata.get("versions", []) if v.get("isDefault")]
+        if not defaults or not defaults[0].get("filePath"):
+            print(f"WARNING: '{payload_id}' has offlineCache but no default version")
+            continue
+        offline_paths.add(defaults[0]["filePath"])
+
+    # The elfldr build main.js runs inside the browser right after the kernel
+    # exploit. It is not a payload_map version, so cache it explicitly.
+    in_browser_elfldr = "payloads/elfldr/latest/elfldr-ps5.elf"
+    if os.path.isfile(os.path.join(directory_path, in_browser_elfldr)):
+        offline_paths.add(in_browser_elfldr)
+    else:
+        print(f"WARNING: {in_browser_elfldr} is missing; the jailbreak cannot load elfldr offline")
+
+    return offline_paths
+
+# Measured on a PS5 (2026-12-01): a 15.5 MB appcache installs and works
+# offline, 19.5 MB stalls at 99% and fails. A failed appcache breaks offline
+# use for everyone, so refuse to publish a manifest over this budget.
+APPCACHE_BUDGET_BYTES = 16 * 1000 * 1000
+
 
 def generate_cache_manifest(directory_path, include_payloads=True):
     manifest = ["CACHE MANIFEST"]
     manifest.append("")
     
-    # Get the set of default version file paths from payload_map.js
-    default_paths = extract_default_versions_from_payload_map(directory_path)
+    # Payload binaries marked offlineCache (default version only)
+    offline_paths = extract_offline_payload_paths(directory_path)
     
     for root, _, files in os.walk(directory_path):
         for file in files:
@@ -78,9 +92,9 @@ def generate_cache_manifest(directory_path, include_payloads=True):
                         manifest.append(rel_path + " #" + file_hash)
                         continue
                     
-                    # For ELF/bin files: only include default versions
+                    # For ELF/bin files: only include offlineCache defaults
                     if lower_file.endswith('.elf') or lower_file.endswith('.bin'):
-                        if rel_path not in default_paths:
+                        if rel_path not in offline_paths:
                             continue
             
             file_hash = calculate_file_hash(file_path)
@@ -102,6 +116,19 @@ def generate_cache_manifest(directory_path, include_payloads=True):
     manifest.append("*")
 
     return manifest
+
+
+def manifest_total_bytes(directory_path, manifest):
+    """Sum the sizes of every file the manifest lists."""
+    total = 0
+    for line in manifest:
+        if " #" not in line:
+            continue
+        path = line.split(" #")[0]
+        if path == "/":
+            path = "index.html"
+        total += os.path.getsize(os.path.join(directory_path, path))
+    return total
 
 def update_manifest_tag(directory_path, add_manifest):
     index_html_path = os.path.join(directory_path, "index.html")
@@ -183,6 +210,14 @@ if args.clean:
         print(f"Removed cache manifest: '{output_path}'")
 else:
     cache_manifest = generate_cache_manifest(args.directory_path)
+
+    total_bytes = manifest_total_bytes(args.directory_path, cache_manifest)
+    print(f"AppCache size: {total_bytes / 1e6:.2f} MB (budget {APPCACHE_BUDGET_BYTES / 1e6:.1f} MB)")
+    if total_bytes > APPCACHE_BUDGET_BYTES:
+        print("ERROR: the appcache is over budget. A newer default version of an "
+              "offlineCache payload probably grew. Remove offlineCache from a payload "
+              "in .github/payloads.yaml (or pin an older default) and regenerate.")
+        exit(1)
 
     output_path = os.path.join(args.directory_path, "cache.appcache")
     output_path = output_path.replace("\\","/")

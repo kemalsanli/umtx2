@@ -1,0 +1,74 @@
+{
+  "license": {
+    "type": "GPL-3.0",
+    "url": "https://github.com/EchoStretch/kstuff-ng/blob/main/LICENSE"
+  },
+  "id": "kstuff-ng",
+  "displayTitle": "kstuff-ng",
+  "description": "FPKG enabler - successor of kstuff and kstuff-lite (FW 1.00-13.60)",
+  "authors": [
+    "EchoStretch",
+    "sleirsgoevy",
+    "drakmor",
+    "AsakuraFuuko",
+    "zecoxao",
+    "flatz",
+    "idlesauce",
+    "buzzer-re",
+    "Al-Azif",
+    "ArkSama"
+  ],
+  "projectUrl": "https://github.com/EchoStretch/kstuff-ng",
+  "sourceRepo": "EchoStretch/kstuff-ng",
+  "toPort": 9021,
+  "versions": [
+    {
+      "version": "1.01",
+      "fileName": "kstuff.elf",
+      "filePath": "payloads/kstuff-ng/1.01/kstuff.elf",
+      "downloadUrl": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.01/kstuff.elf",
+      "hash": "44eccc2eb8e7869f5d89bb0092970ba1ef9aa0a66f7d31c46c68ba533b69a44c",
+      "fileSize": 1966248,
+      "releaseDate": "2026-11-30",
+      "isDefault": true,
+      "isPreRelease": true,
+      "changelog": [
+        "\u26a0 This is a pre-release version. Use with caution.",
+        "**Kstuff-ng 1.01 Beta Supports Firmware 1.00-13.60**",
+        "A huge thanks to @sleirsgoevy for the help and creating this project, and to @drakmor, @ArkSama, @AsakuraFuuko,  @zecoxao, @flatz, @idlesauce, @buzzer-re and @Al-Azif  and everyone else who contributed. Your work and support are greatly appreciated!",
+        "\ud83d\udd39 Changelog",
+        "Improved FPKG installation reliability, including MDSR stabilization and GET_BACKTRACE response handling.",
+        "Fixed repeated FPKG installation attempts on 12.xx firmware.",
+        "Optimized PFS AES-XTS reads and HMAC processing.",
+        "Reduced repeated memory mappings during SELF loading and chained crypto requests.",
+        "Added automated release builds, CodeQL checks, and pinned crypto library submodules.",
+        "\ud83d\udcc2 Original Source:",
+        "[github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb](https://github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb)"
+      ]
+    },
+    {
+      "version": "1.00",
+      "fileName": "kstuff.elf",
+      "filePath": "payloads/kstuff-ng/1.00/kstuff.elf",
+      "downloadUrl": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.00/kstuff.elf",
+      "hash": "bcd6374418c96c1c52cee0bc2d1940e45d997e4ecd4f81ef032db65ca9aa195c",
+      "fileSize": 1997032,
+      "releaseDate": "2026-11-30",
+      "isDefault": false,
+      "isPreRelease": false,
+      "changelog": [
+        "**Kstuff-ng 1.00 Beta Supports Firmware 1.00-13.60**",
+        "A huge thanks to @sleirsgoevy for the help and creating this project, and to @drakmor, @ArkSama, @AsakuraFuuko,  @zecoxao, @flatz, @idlesauce, @buzzer-re and @Al-Azif  and everyone else who contributed. Your work and support are greatly appreciated!",
+        "\ud83d\udd39 Changelog",
+        "New Kstuff-NG design by @EchoStretch",
+        "FPKG support method for firmware 12.00\u201313.60 by @AsakuraFuuko",
+        "Integrated FPKG support for firmware 12.00\u201313.60 by @drakmor",
+        "Cleaned up code by @drakmor",
+        "\ud83d\udcc2 Original Source:",
+        "[github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb](https://github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb)"
+      ]
+    }
+  ],
+  "supportedFirmwares": [],
+  "offlineCache": true
+}

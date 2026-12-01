@@ -13,6 +13,23 @@ window.MAINLOOP_EXECUTE_PAYLOAD_REQUEST = "mainloop_execute_payload_request";
 window.SETTINGS_PAYLOAD_VISIBILITY = "payload_visibility";
 window.SETTINGS_PAYLOAD_VERSIONS = "payload_versions";
 window.SETTINGS_DEV_MODE = "dev_mode";
+window.SETTINGS_AUTOLAUNCH_PLDMGR = "autolaunch_payload_manager";
+
+// Payload sent automatically after a jailbreak when the setting is on
+window.PAYLOAD_MANAGER_ID = "payload-manager";
+
+// Display order of payload lists. Payloads available offline always come
+// first (see getOrderedPayloads); ids not listed here follow in payload_map
+// order.
+window.PAYLOAD_DISPLAY_ORDER = [
+    "payload-manager", "shadowmountplus", "kstuff-ng", "ftpsrv",
+    "etahen", "websrv", "ps5debug-ng", "nanodns", "backpork", "byepervisor",
+    "ps5-hen", "kstuff-toggle-ps5", "kstuff-toggle-ps4", "kstuff-toggle-both",
+    "kstuff-lite", "kstuff-echostretch", "libhijacker", "shsrv", "gdbsrv",
+    "klogsrv", "ps5debug", "ps5debug-dizz", "rp-get-pin", "ps5-versions",
+    "elf-arsenal", "sonicloader", "voidshell", "uds-trophy-unlocker",
+    "ps5-dpi-v2", "appcache-remove"
+];
 
 // ── Toast timeouts ─────────────────────────────────────────
 window.TOAST_SUCCESS_TIMEOUT = 2000;

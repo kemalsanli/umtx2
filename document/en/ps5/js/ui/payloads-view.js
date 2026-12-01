@@ -23,8 +23,9 @@ function populatePayloadsPage(wkOnlyMode) {
         payloadsView.removeChild(payloadsView.firstChild);
     }
 
-    for (var i = 0; i < payload_map.length; i++) {
-        var payload = payload_map[i];
+    var orderedPayloads = getOrderedPayloads();
+    for (var i = 0; i < orderedPayloads.length; i++) {
+        var payload = orderedPayloads[i];
 
         if (wkOnlyMode && !payload.toPort && !payload.customAction) {
             continue;
@@ -67,6 +68,14 @@ function populatePayloadsPage(wkOnlyMode) {
         fwVersion.className = "fw-version";
         fwVersion.textContent = "v" + activeVersion;
         payloadTitle.appendChild(fwVersion);
+
+        // Offline badge: this version is in the appcache and works without internet
+        if (isAvailableOffline(payload)) {
+            var offlineTag = document.createElement("span");
+            offlineTag.className = "offline-badge offline-badge-inline";
+            offlineTag.textContent = "Offline";
+            payloadTitle.appendChild(offlineTag);
+        }
 
         var payloadDescription = document.createElement("p");
         payloadDescription.classList.add("payload-btn-description");
