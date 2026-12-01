@@ -158,7 +158,7 @@ window.payload_map_offline = [
                 fileSize: 1966248,
                 releaseDate: "2026-11-30",
                 isDefault: true,
-                isPreRelease: true,
+                isPreRelease: false,
                 changelog: []
             },
         ],
