@@ -856,6 +856,35 @@ payloads:
   # Use this for browser-based actions that don't require a binary payload.
   # ===========================================================================
 
+  # --- UMTX2 Launcher: our own payload (source: payload/umtx2-launcher) ---
+  # Adds a UMTX2 tile to the PS5 Media tab that opens the site. Built locally
+  # with the PS5 Payload SDK and committed; CI never builds it. Sent by the
+  # "Add UMTX2 to Media" button, so it is not listed.
+  - id: umtx2-launcher
+    displayTitle: UMTX2 Launcher
+    description: Adds a UMTX2 tile to the PS5 Media tab that opens this site
+    authors:
+      - kemalsanli
+      - john-tornblom
+      - itsPLK
+    projectUrl: https://github.com/kemalsanli/umtx2/tree/main/payload/umtx2-launcher
+    sourceType: direct
+    sourceRepo: ""
+    sourcePattern: umtx2-launcher.elf
+    offlineCache: true
+    toPort: 9021
+    supportedFirmwares: ["1.", "2.", "3.", "4.", "5."]
+    willHideEveryTime: true
+    license:
+      type: "GPL-3.0"
+      url: "https://github.com/kemalsanli/umtx2/blob/main/payload/umtx2-launcher/LICENSE"
+    manualVersions:
+      - version: "1.0"
+        fileName: umtx2-launcher.elf
+        url: ""
+        isDefault: true
+        releaseDate: 2026-12-01
+
   # --- appcache-remove: Browser cache remover ---
   # This is a JavaScript-only action. No binary payload is downloaded.
   # The customAction field references a JS function name.

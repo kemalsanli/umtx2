@@ -1,0 +1,39 @@
+{
+  "license": {
+    "type": "GPL-3.0",
+    "url": "https://github.com/kemalsanli/umtx2/blob/main/payload/umtx2-launcher/LICENSE"
+  },
+  "id": "umtx2-launcher",
+  "displayTitle": "UMTX2 Launcher",
+  "description": "Adds a UMTX2 tile to the PS5 Media tab that opens this site",
+  "authors": [
+    "kemalsanli",
+    "john-tornblom",
+    "itsPLK"
+  ],
+  "projectUrl": "https://github.com/kemalsanli/umtx2/tree/main/payload/umtx2-launcher",
+  "sourceRepo": "",
+  "toPort": 9021,
+  "offlineCache": true,
+  "versions": [
+    {
+      "version": "1.0",
+      "fileName": "umtx2-launcher.elf",
+      "filePath": "payloads/umtx2-launcher/1.0/umtx2-launcher.elf",
+      "downloadUrl": "",
+      "hash": "fd0691e8d259dd7fd86ba437d32c42aae813d04d7a91670e9011de148829911e",
+      "fileSize": 99656,
+      "releaseDate": "2026-12-01",
+      "isDefault": true,
+      "isPreRelease": false,
+      "changelog": []
+    }
+  ],
+  "supportedFirmwares": [
+    "1.",
+    "2.",
+    "3.",
+    "4.",
+    "5."
+  ]
+}

@@ -12,6 +12,8 @@ This is a custom fork of [idlesauce/umtx2](https://github.com/idlesauce/umtx2). 
 - A browser crash after the kernel exploit no longer re-runs the exploit on reload (the autorun flag is cleared as soon as the kernel exploit succeeds)
 
 ### Added
+- **Add UMTX2 to Media** — after the jailbreak, one tap adds a UMTX2 tile to the PS5 Media tab that opens this site. Repeat taps are safe ("UMTX2 is in Media") and restore a removed tile. Replaces the PKG, which is no longer recommended
+- **UMTX2 Launcher payload** (`payload/umtx2-launcher`, GPL-3.0) — the payload behind the button; built with the PS5 Payload SDK and committed, never built in CI
 - **nanoDNS available offline** — added to the offline set (~0.13 MB) so a DNS proxy that blocks PSN/update domains can be started without internet
 - **kstuff-ng** — FPKG enabler by EchoStretch with drakmor's integrated work (FW 1.00–13.60)
 - **Run Payload Manager after jailbreak** — switch on the landing page; sends Payload Manager after a fresh jailbreak so its own autoload list runs
@@ -38,6 +40,7 @@ This is a custom fork of [idlesauce/umtx2](https://github.com/idlesauce/umtx2). 
 - Thanks to soniciso and the earthonion PS5 community for Sonic Loader, and to VoidWhisper for the Lapy JB Daemon
 - Thanks to EchoStretch, sleirsgoevy, drakmor, AsakuraFuuko, zecoxao, flatz, idlesauce, buzzer-re, Al-Azif and ArkSama for kstuff-ng
 - Thanks to itsPLK and owendswang for Payload Manager, the base of the offline workflow
+- UMTX2 Launcher: the app install approach comes from ftpsrv's `install-ps5.c` by John Törnblom; the Media category and the install-only-when-needed behaviour follow Payload Manager's `app_installer.c` by itsPLK. Built with the PS5 Payload SDK by John Törnblom. The icon uses Inter (SIL Open Font License) by Rasmus Andersson
 - README credits added for payloads that were already shipped: ps5debug-NG (OpenSourcereR-dev), ps5-hen (cragson), kstuff-toggle (EchoStretch, john-tornblom), ps5-versions (SiSTR0), ps5-remoteplay-get-pin (idlesauce)
 
 ---

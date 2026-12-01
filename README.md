@@ -34,19 +34,17 @@ etaHEN, kstuff-ng, elfldr, ftpsrv, websrv, gdbsrv, klogsrv, shsrv, ps5debug, ps5
 
 ## How to Use
 
-### Option A: Browser (recommended)
-
 1. Open the host URL on your PS5 browser
 2. Tap **Jailbreak** for full kernel exploit, or **Webkit-only** for sender-only mode
 3. Select and run payloads from the menu
 4. Hit the gear icon (top right) to manage settings — show/hide payloads, pick versions, check cache
 5. Press **L2** to open the URL redirector
 
-### Option B: PKG Install
+### Add UMTX2 to your Media tab
 
-1. Download `PPSX43000-KemalSanli UMTX 2.pkg` from [GitHub Releases](https://github.com/kemalsanli/umtx2/releases)
-2. Install the PKG on your jailbroken PS5 (via etaHEN, WebDAV, FTP, etc.)
-3. Launch the app from your home screen — it opens the UMTX 2 host directly
+After the jailbreak, tap **Add UMTX2 to Media** (top right of the payload list). A UMTX2 tile appears in the PS5 **Media** tab and opens this site in the browser, so next time you start from there. Tapping it again is safe: it confirms that UMTX2 is in Media, and puts the tile back if it was removed.
+
+> **The PKG is no longer recommended.** Earlier versions shipped `PPSX43000-KemalSanli UMTX 2.pkg`. A PKG install is an older method and is hard to remove cleanly; the Media tile needs no file to install and is removed like any other tile. Use **Add UMTX2 to Media** instead.
 
 ## Hosting
 
@@ -82,6 +80,7 @@ Additional credits to the PS5 homebrew community and all payload developers whos
 - **[Elf Arsenal](https://git.earthonion.com/soniciso/elf-arsenal)** — soniciso (All-in-one PS5 utility dashboard, successor to Sonic Loader)
 - **[UDS Trophy Unlocker](https://git.earthonion.com/soniciso/uds-trophy-unlocker)** — soniciso (All-firmware PS5 trophy unlocker)
 - **[PS5 DPI v2](https://git.earthonion.com/soniciso/ps5-dpi-v2)** — soniciso (etaHEN-compatible HTTP package installer)
+- **UMTX2 Launcher** (`payload/umtx2-launcher`) — app install approach from [ftpsrv](https://github.com/ps5-payload-dev/ftpsrv) by [john-tornblom](https://github.com/john-tornblom); Media category and file check from [Payload Manager](https://github.com/itsPLK/ps5-payload-manager) by [itsPLK](https://github.com/itsPLK)
 - **[Payload Manager](https://github.com/itsPLK/ps5-payload-manager)** — [itsPLK](https://github.com/itsPLK), [owendswang](https://github.com/owendswang) (Web-based payload import & autoload dashboard)
 - **[Byepervisor](https://github.com/EchoStretch/Byepervisor)** — [SpecterDev](https://github.com/SpecterDev), [ChendoChap](https://github.com/ChendoChap), [flatz](https://github.com/flatz), [fail0verflow](https://github.com/fail0verflow), [Znullptr](https://github.com/Znullptr), [kiwidog](https://github.com/kiwidog), [sleirsgoevy](https://github.com/sleirsgoevy), [EchoStretch](https://github.com/EchoStretch), [LightningMods](https://github.com/LightningMods), [BestPig](https://github.com/BestPig), [zecoxao](https://github.com/zecoxao), [TheOfficialFloW](https://github.com/TheOfficialFloW)
 - **[BackPork](https://github.com/BestPig/BackPork)** — [BestPig](https://github.com/BestPig) (System library sideloading)

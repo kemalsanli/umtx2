@@ -62,3 +62,6 @@ build/
 # Test artifacts
 .coverage
 htmlcov/
+
+# Payload build output (the committed copy lives under document/en/ps5/payloads)
+payload/*/*.elf

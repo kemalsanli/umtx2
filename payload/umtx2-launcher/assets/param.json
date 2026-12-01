@@ -1,0 +1,11 @@
+{
+    "titleId": "UMTX00001",
+    "applicationCategoryType": 65536,
+    "deeplinkUri": "https://kemalsanli.github.io/umtx2/",
+    "localizedParameters": {
+        "defaultLanguage": "en-US",
+        "en-US": {
+            "titleName": "UMTX2"
+        }
+    }
+}

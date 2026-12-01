@@ -104,6 +104,47 @@ a:focus {
     position: relative;
 }
 
+/* "Add to Media": small pill on the right, above the payload list,
+   styled like the settings "Refresh" button */
+.media-launcher-row {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.media-launcher-btn {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1.5rem;
+    border-radius: 0.75rem;
+    background: var(--surface-color-secondary);
+    border: 1px solid var(--surface-color-primary);
+    color: var(--text-color-primary);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+}
+
+.media-launcher-btn svg {
+    margin-right: 0.5rem;
+}
+
+.media-launcher-btn:hover,
+.media-launcher-btn:focus {
+    outline: none;
+    background: var(--surface-color-hover);
+    color: var(--text-color-primary-hover);
+}
+
+/* Short cooldown after a tap, so repeated taps do not queue parallel installs */
+.media-launcher-btn.busy {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
 .payload-btn-title {
     line-height: 2.5rem;
     font-weight: bolder;

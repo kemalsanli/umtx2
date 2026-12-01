@@ -18,6 +18,10 @@ window.SETTINGS_AUTOLAUNCH_PLDMGR = "autolaunch_payload_manager";
 // Payload sent automatically after a jailbreak when the setting is on
 window.PAYLOAD_MANAGER_ID = "payload-manager";
 
+// Our launcher payload (payload/umtx2-launcher): adds a UMTX2 tile to the
+// PS5 Media tab. Sent by the "Add UMTX2 to Media" button, not listed.
+window.MEDIA_LAUNCHER_ID = "umtx2-launcher";
+
 // Display order of payload lists. Payloads available offline always come
 // first (see getOrderedPayloads); ids not listed here follow in payload_map
 // order.

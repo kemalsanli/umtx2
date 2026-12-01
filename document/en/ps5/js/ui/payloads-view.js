@@ -23,6 +23,59 @@ function populatePayloadsPage(wkOnlyMode) {
         payloadsView.removeChild(payloadsView.firstChild);
     }
 
+    // "Add UMTX2 to Media": one tap sends the launcher payload, which adds a
+    // UMTX2 tile to the Media tab (or reports that it is already there).
+    var launcher = payload_map.find(function (p) { return p.id === MEDIA_LAUNCHER_ID; });
+    if (launcher) {
+        // Small pill on the right of a full-width row, styled like the
+        // settings "Refresh" button
+        var mediaRow = document.createElement("div");
+        mediaRow.className = "media-launcher-row";
+
+        var mediaButton = document.createElement("a");
+        mediaButton.className = "media-launcher-btn";
+        mediaButton.tabIndex = 0;
+        mediaButton.title = "Adds a UMTX2 tile to the PS5 Media tab that opens this site";
+
+        var plus = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        plus.setAttribute("viewBox", "0 0 24 24");
+        plus.setAttribute("width", "16");
+        plus.setAttribute("height", "16");
+        plus.setAttribute("fill", "none");
+        plus.setAttribute("stroke", "currentColor");
+        plus.setAttribute("stroke-width", "2.5");
+        plus.setAttribute("stroke-linecap", "round");
+        var plusPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        plusPath.setAttribute("d", "M12 5v14M5 12h14");
+        plus.appendChild(plusPath);
+
+        var mediaLabel = document.createElement("span");
+        mediaLabel.textContent = "Add UMTX2 to Media";
+
+        mediaButton.appendChild(plus);
+        mediaButton.appendChild(mediaLabel);
+        mediaRow.appendChild(mediaButton);
+        mediaButton.addEventListener("click", function () {
+            if (mediaButton.classList.contains("busy")) {
+                return;
+            }
+            mediaButton.classList.add("busy");
+            setTimeout(function () {
+                mediaButton.classList.remove("busy");
+            }, 5000);
+            var version = resolveActiveVersion(launcher);
+            var detail = {};
+            for (var key in launcher) {
+                detail[key] = launcher[key];
+            }
+            detail.version = version.version;
+            detail.fileName = version.fileName;
+            detail.filePath = version.filePath;
+            window.dispatchEvent(new CustomEvent(MAINLOOP_EXECUTE_PAYLOAD_REQUEST, { detail: detail }));
+        });
+        payloadsView.appendChild(mediaRow);
+    }
+
     var orderedPayloads = getOrderedPayloads();
     for (var i = 0; i < orderedPayloads.length; i++) {
         var payload = orderedPayloads[i];
