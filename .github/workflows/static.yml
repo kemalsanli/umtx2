@@ -73,12 +73,14 @@ jobs:
             fi
           fi
 
-  deploy:
+  # Build and deploy are separate jobs (GitHub's Pages starter layout): the
+  # deploy job starts only after the artifact upload has finished. In one job
+  # deploy-pages once listed the artifact before it was visible ("Found 0
+  # artifact(s)"). The artifact name carries the run attempt, so "Re-run"
+  # does not find two artifacts with the same name and fail.
+  build:
     needs: update-payloads
     if: always()
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -96,8 +98,19 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: 'document/en/ps5'
 
+  deploy:
+    needs: build
+    if: ${{ always() && needs.build.result == 'success' }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
