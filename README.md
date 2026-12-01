@@ -44,7 +44,7 @@ etaHEN, kstuff-ng, elfldr, ftpsrv, websrv, gdbsrv, klogsrv, shsrv, ps5debug, ps5
 
 After the jailbreak, tap **Add UMTX2 to Media** (top right of the payload list). A UMTX2 tile appears in the PS5 **Media** tab and opens this site in the browser, so next time you start from there. Tapping it again is safe: it confirms that UMTX2 is in Media, and puts the tile back if it was removed.
 
-> **The PKG is no longer recommended.** Earlier versions shipped `PPSX43000-KemalSanli UMTX 2.pkg`. A PKG install is an older method and is hard to remove cleanly; the Media tile needs no file to install and is removed like any other tile. Use **Add UMTX2 to Media** instead.
+> **The PKG is no longer recommended** and is no longer published as a release. A PKG install is an older method and is hard to remove cleanly; the Media tile needs nothing installed and is removed like any other tile. If you really need the PKG, it is kept in [`obsolete/`](obsolete/).
 
 ## Hosting
 
@@ -87,7 +87,7 @@ Additional credits to the PS5 homebrew community and all payload developers whos
 - **[libhijacker](https://github.com/illusion0001/libhijacker)** — [illusion0001](https://github.com/illusionyy), [astrelsky](https://github.com/astrelsky)
 - **PSFree** — obhq (WebKit exploit framework)
 - **[Browser AppCache Remover](https://github.com/Storm21CH/PS5_Browser_appCache_remove)** — [Storm21CH](https://github.com/Storm21CH)
-- **[Mashm4n](https://www.reddit.com/u/Mashm4n)** — PS5 fPKG creation for UMTX 2
+- **[Mashm4n](https://www.reddit.com/u/Mashm4n)** — PS5 fPKG creation for UMTX 2 (now kept in [`obsolete/`](obsolete/))
 - **[TheOfficialFloW](https://github.com/TheOfficialFloW)**, [sleirsgoevy](https://github.com/sleirsgoevy), [fail0verflow](https://github.com/fail0verflow), [SpecterDev](https://github.com/SpecterDev), [ChendoChap](https://github.com/ChendoChap), [flatz](https://github.com/flatz) — PS5 security research
 - **[shahrilnet](https://github.com/shahrilnet)**, n0llptr — UMTX implementations
 - **All PS5 homebrew community members**

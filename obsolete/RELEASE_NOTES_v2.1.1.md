@@ -1,3 +1,5 @@
+> **Obsolete.** Kept for reference; see [README.md](README.md) in this folder.
+
 # UMTX 2 v2.1.1 — fPKG Release
 
 ## 🎮 What's New
@@ -50,7 +52,7 @@ See [CHANGELOG.md](https://github.com/kemalsanli/umtx2/blob/main/CHANGELOG.md) f
 
 ## Download
 
-📦 **[PPSX43000-KemalSanli UMTX 2.pkg](https://github.com/kemalsanli/umtx2/releases/download/v2.1.1/PPSX43000-KemalSanli%20UMTX%202.pkg)** (9.39 MB)
+📦 **[PPSX43000-KemalSanli UMTX 2.pkg](PPSX43000-KemalSanli%20UMTX%202.pkg)** (9.39 MB) — the release asset was removed; the file is kept next to these notes
 
 SHA256: `446f875a0ed4cec61a1062a2f9e4fafbfb3b5945cdf1cbeb26e754694ebda697`
 

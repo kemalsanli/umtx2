@@ -12,7 +12,7 @@ This is a custom fork of [idlesauce/umtx2](https://github.com/idlesauce/umtx2). 
 - A browser crash after the kernel exploit no longer re-runs the exploit on reload (the autorun flag is cleared as soon as the kernel exploit succeeds)
 
 ### Added
-- **Add UMTX2 to Media** — after the jailbreak, one tap adds a UMTX2 tile to the PS5 Media tab that opens this site. Repeat taps are safe ("UMTX2 is in Media") and restore a removed tile. Replaces the PKG, which is no longer recommended
+- **Add UMTX2 to Media** — after the jailbreak, one tap adds a UMTX2 tile to the PS5 Media tab that opens this site. Repeat taps are safe ("UMTX2 is in Media") and restore a removed tile. Replaces the PKG, which is no longer recommended: its release was removed and the file moved to `obsolete/` (credit to u/Mashm4n kept)
 - **UMTX2 Launcher payload** (`payload/umtx2-launcher`, GPL-3.0) — the payload behind the button; built with the PS5 Payload SDK and committed, never built in CI
 - **nanoDNS available offline** — added to the offline set (~0.13 MB) so a DNS proxy that blocks PSN/update domains can be started without internet
 - **kstuff-ng** — FPKG enabler by EchoStretch with drakmor's integrated work (FW 1.00–13.60)
