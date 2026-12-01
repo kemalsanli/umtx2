@@ -1323,6 +1323,32 @@ html.auto-jb #pre-jb-view > .auto-jb-panel {
     color: var(--text-color-secondary);
 }
 
+/* Spinner in the offline-copy update toast (js/app.js). A transform
+   animation, so it can keep turning while the page's scripts are blocked
+   by the browser saving the cache. */
+.toast.toast-busy::before {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 0.6rem;
+    vertical-align: -2px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: var(--text-color-primary);
+    border-radius: 50%;
+    -webkit-animation: toast-spin 0.8s linear infinite;
+    animation: toast-spin 0.8s linear infinite;
+    will-change: transform;
+}
+
+@-webkit-keyframes toast-spin {
+    to { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+}
+
+@keyframes toast-spin {
+    to { transform: rotate(360deg); }
+}
+
 /* Option that belongs to the card above it */
 .startup-subcard {
     width: calc(50% - 2rem);

@@ -59,6 +59,19 @@ def extract_offline_payload_paths(directory_path):
 # use for everyone, so refuse to publish a manifest over this budget.
 APPCACHE_BUDGET_BYTES = 16 * 1000 * 1000
 
+# Never cached. Any byte change of a cached file changes the manifest, and on
+# GitHub Pages (every deploy rotates every ETag) that makes each console
+# download and store the whole cache again, so only what the page needs
+# offline belongs in it:
+# - payload_map.js: the full payload list changes with almost every payload
+#   release; the page loads it from the network and falls back to the cached
+#   payload_map_offline.js (offline payloads only).
+# - test_refresh.html: a developer test page.
+# - psfree/COPYING: a license text the page never loads.
+# Under payloads/ only the binaries in extract_offline_payload_paths() are
+# cached; metadata.json files are read by the build scripts only.
+NEVER_CACHED = {"payload_map.js", "test_refresh.html", "psfree/COPYING"}
+
 
 def generate_cache_manifest(directory_path, include_payloads=True):
     manifest = ["CACHE MANIFEST"]
@@ -67,7 +80,10 @@ def generate_cache_manifest(directory_path, include_payloads=True):
     # Payload binaries marked offlineCache (default version only)
     offline_paths = extract_offline_payload_paths(directory_path)
     
-    for root, _, files in os.walk(directory_path):
+    # Sorted walk: identical input must always give identical manifest bytes
+    for root, dirs, files in os.walk(directory_path):
+        dirs.sort()
+        files.sort()
         for file in files:
             lower_file = file.lower()
             if lower_file.endswith('.appcache') or lower_file.endswith('.manifest') or lower_file.endswith('.exe') or lower_file.endswith('.py'):
@@ -81,21 +97,13 @@ def generate_cache_manifest(directory_path, include_payloads=True):
             rel_path = os.path.relpath(file_path, directory_path)
             rel_path = rel_path.replace("\\", "/")
             
-            if 'payloads/' in rel_path and include_payloads:
-                parts = rel_path.split("/")
-                # payloads/{id}/{version}/{filename}
-                if len(parts) >= 4 and parts[0] == "payloads":
-                    
-                    # Always include metadata.json files (small, needed for payload list)
-                    if file == "metadata.json":
-                        file_hash = calculate_file_hash(file_path)
-                        manifest.append(rel_path + " #" + file_hash)
-                        continue
-                    
-                    # For ELF/bin files: only include offlineCache defaults
-                    if lower_file.endswith('.elf') or lower_file.endswith('.bin'):
-                        if rel_path not in offline_paths:
-                            continue
+            if rel_path in NEVER_CACHED:
+                continue
+
+            # payloads/: only the offline binaries (default versions of
+            # offlineCache payloads, plus the in-browser elfldr)
+            if rel_path.startswith('payloads/') and rel_path not in offline_paths:
+                continue
             
             file_hash = calculate_file_hash(file_path)
             
@@ -222,7 +230,7 @@ else:
     output_path = os.path.join(args.directory_path, "cache.appcache")
     output_path = output_path.replace("\\","/")
 
-    with open(output_path, "w") as manifest_file:
+    with open(output_path, "w", newline="\n") as manifest_file:
         manifest_file.write("\n".join(cache_manifest))
 
     print(f"Cache manifest generated in path: '{output_path}'")

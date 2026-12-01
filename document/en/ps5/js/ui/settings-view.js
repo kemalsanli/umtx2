@@ -368,6 +368,17 @@ async function refreshPayloads() {
         refreshBtn.classList.add("loading");
     }
 
+    if (!window.payloadMapFull) {
+        // Offline, or the full list has not arrived yet: nothing to compare
+        showToast(navigator.onLine === false ? "No internet: only the payloads marked Offline are available."
+            : "The payload list is still loading. Try again in a few seconds.", TOAST_SUCCESS_TIMEOUT);
+        if (refreshBtn) {
+            refreshBtn.disabled = false;
+            refreshBtn.classList.remove("loading");
+        }
+        return;
+    }
+
     var toast = showToast("Checking for updates...", -1);
 
     try {
@@ -387,9 +398,9 @@ async function refreshPayloads() {
         var remoteFingerprint = extractFingerprintFromText(text);
 
         if (localFingerprint === remoteFingerprint) {
-            updateToastMessage(toast, "No updates available.");
+            updateToastMessage(toast, "The payload list is up to date.");
         } else {
-            updateToastMessage(toast, "Payloads updated. Reload the page to apply changes.");
+            updateToastMessage(toast, "New payloads are available. Reload this page to see them.");
         }
 
         // Auto-dismiss toast after 5 seconds

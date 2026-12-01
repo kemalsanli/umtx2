@@ -231,7 +231,31 @@
     <script src="umtx2.js"></script>
     <script src="syscalls.js"></script>
     <script type="module" src="psfree/psfree.js"></script>
-    <script src="payload_map.js"></script>
+    <!-- Payload list: the cached offline subset at once, then the full list
+         from the network (payload_map.js is not in the AppCache, so list
+         changes never make the console re-download the cache) -->
+    <script src="payload_map_offline.js"></script>
+    <script>
+        window.payload_map = window.payload_map_offline;
+        window.payloadMapFull = false;
+        (function () {
+            var s = document.createElement("script");
+            // fixed query: never the old cached payload_map.js (const) from before this split
+            s.src = "payload_map.js?v=2";
+            s.async = true;
+            s.onload = function () {
+                if (!window.payload_map || window.payload_map === window.payload_map_offline) {
+                    return;
+                }
+                window.payloadMapFull = true;
+                if (window.onFullPayloadMap) {
+                    window.onFullPayloadMap();
+                }
+            };
+            // onerror (offline): keep the offline list
+            document.head.appendChild(s);
+        })();
+    </script>
     
     <!-- Modular UI Scripts (in dependency order) -->
     <script src="js/constants.js"></script>

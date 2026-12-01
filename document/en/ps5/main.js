@@ -562,6 +562,7 @@ async function main(userlandRW, wkOnly = false) {
     // and the payload list is drawn after it (see below)
     const send_pldmgr_early = !wkOnly && !elfldr_was_running && isAutoLaunchPayloadManager();
     if (!send_pldmgr_early) {
+        window.payloadsViewMode = wkOnly;
         populatePayloadsPage(wkOnly);
     }
 
@@ -986,6 +987,7 @@ async function main(userlandRW, wkOnly = false) {
                     }
                 }
             }
+            window.payloadsViewMode = wkOnly;
             populatePayloadsPage(wkOnly);
         }
 

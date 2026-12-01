@@ -6,6 +6,13 @@ This is a custom fork of [idlesauce/umtx2](https://github.com/idlesauce/umtx2). 
 
 ## [Unreleased]
 
+### Changed
+- **Fewer and clearer offline-cache updates.** The full payload list and the payload `metadata.json` files are no longer in the AppCache: the page loads the cached `payload_map_offline.js` (offline payloads only) and the full list from the network. A payload release that does not touch an offline payload (like PS5 Linux Loader) no longer makes every console download and save the whole offline copy again; in the last 60 days that would have removed about a quarter of the full updates. The manifest went from 104 to 68 entries (about 13 s less download per full update on GitHub Pages) and is generated in a fixed order. A failed GitHub lookup in the payload updater keeps the last known license and firmware list instead of changing the lists.
+- **Update messages say what to do.** File count while downloading ("Updating the offline copy: 23 of 68 files"); before the save phase, which blocks the page for about 11 s on a PS5 (measured), the message says that the page may stop responding and that this is normal; success only when the update is really saved. The page then restarts into the new version by itself (once per browser session, never after a jailbreak started). The Jailbreak button is never locked, so the jailbreak works even if this logic goes wrong.
+
+### Planned
+- **Phase 2 of the offline cache:** separate caches for the core page and for each offline payload, so a code change or one payload update saves only its own bytes instead of all ~15 MB (the save time is proportional to the bytes). Needs a PS5 prototype first (an iframe per cache and a postMessage bridge for the payload bytes).
+
 ### Added
 - **PS5 Linux Loader** — boots Linux on the PS5 through HV exploits, by theflow, c0w and the ps5-linux contributors (GPL-3.0, release binaries v1.0–v2.5, FW 3.00–5.50 in this host). Loaded from the host, not in the offline set. Its description warns that it must not run together with etaHEN or kstuff. Requested in kemalsanli/umtx2-self-hosted
 

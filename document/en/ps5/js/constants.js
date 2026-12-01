@@ -21,7 +21,13 @@ window.SETTINGS_AUTO_JAILBREAK = "auto_jailbreak";
 // exploit ran.
 window.SESSIONSTORE_AUTO_JB_ATTEMPTS = "auto_jb_attempts";
 window.SESSIONSTORE_KERNEL_EXPLOITED = "kernel_exploited";
+// Set when the page restarted itself into an updated offline copy: at most
+// once per browser session (see restartForUpdate in js/app.js)
+window.SESSIONSTORE_APPCACHE_RELOADED_KEY = "appcache_reloaded";
 window.AUTO_JB_MAX_ATTEMPTS = 3;
+
+// customAction of the "Browser appcache remover" entry (handled in main.js)
+window.CUSTOM_ACTION_APPCACHE_REMOVE = "appcache-remove";
 
 // Payload sent automatically after a jailbreak when the setting is on
 window.PAYLOAD_MANAGER_ID = "payload-manager";

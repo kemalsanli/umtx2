@@ -36,6 +36,10 @@ async function run(wkonly, animate) {
     if (window.exploitStarted) {
         return;
     }
+    if (window.appCacheUpdating && !window.autoJailbreakStarted) {
+        // never blocked: if the update logic is wrong, the jailbreak must still work
+        showToast("An update is still being saved, the jailbreak may be slower.", TOAST_SUCCESS_TIMEOUT);
+    }
     window.exploitStarted = true;
 
     // Auto mode keeps its progress screen; the log console is for manual runs
@@ -164,7 +168,7 @@ function startAutoJailbreak() {
     if (window.applicationCache) {
         window.applicationCache.addEventListener("progress", function (e) {
             if (e.total) {
-                downloadPercent = Math.round((e.loaded / e.total) * 100);
+                downloadPercent = e.loaded >= e.total - 1 ? 99 : Math.round((e.loaded / e.total) * 100);
             }
         }, false);
     }
@@ -189,10 +193,11 @@ function startAutoJailbreak() {
     function poll() {
         var cache = window.applicationCache;
         var status = cache && document.documentElement.hasAttribute("manifest") ? cache.status : -1;
-        if (status === 4) { // UPDATEREADY: switch to the new version first
-            autoJbStep(null, "Update ready, restarting...");
-            window.location.reload();
-            return;
+        if (status === 4 && canRestartForUpdate()) { // UPDATEREADY: switch to the new version first
+            autoJbStep(null, "Update saved, restarting...");
+            if (restartForUpdate()) {
+                return;
+            }
         }
         var elapsed = Date.now() - t0;
         var checking = status === 2; // CHECKING
@@ -203,8 +208,10 @@ function startAutoJailbreak() {
         }
         window.autoJbWaiting = true;
         if (downloading) {
-            autoJbStep(null, "Updating UMTX2" + (downloadPercent >= 0 ? " (" + downloadPercent + "%)" : "") +
-                ", the jailbreak starts right after...");
+            autoJbStep(null, downloadPercent >= 99
+                ? "Saving the update. The page may stop responding for up to a minute; the jailbreak starts right after."
+                : "Updating UMTX2" + (downloadPercent >= 0 ? " (" + downloadPercent + "%)" : "") +
+                    ", the jailbreak starts right after...");
         }
         setTimeout(poll, 50);
     }
@@ -215,6 +222,45 @@ function startAutoJailbreak() {
 // =====================================================
 // === EVENT HANDLERS ===
 // =====================================================
+
+/**
+ * Offline-copy (AppCache) updates, written for users who will press
+ * anything: every message says what is going on and what to do, and the
+ * page does what it can by itself. Nothing is ever locked: if this logic
+ * goes wrong, the Jailbreak button must still work.
+ * - Progress shows "23 of 68 files" (the browser does not say which file).
+ *   The save phase blocks the page itself (WebKit stores the cache on the
+ *   main thread; no timer runs, measured ~11 s for 15 MB on a PS5), so the
+ *   message says up front that the page may stop responding, and a CSS
+ *   spinner (transform animation, which can keep running while scripts are
+ *   blocked) shows activity where the console allows it.
+ * - When the update is in place, the page restarts into it by itself, if no
+ *   jailbreak started and only once per browser session (after a deploy CDN
+ *   edges can disagree for minutes, and repeated reloads crashed a console
+ *   in testing). Otherwise the new version is used next time.
+ */
+/** Restart into the new offline copy if it is certainly safe (see above). */
+function canRestartForUpdate() {
+    try {
+        if (sessionStorage.getItem(SESSIONSTORE_APPCACHE_RELOADED_KEY)) return false;
+        var pending = sessionStorage.getItem(SESSIONSTORE_ON_LOAD_AUTORUN_KEY);
+        if (pending && pending != "auto") return false; // a manual jailbreak is retrying
+    } catch (err) {
+        return false;
+    }
+    var landing = document.getElementById("pre-jb-view");
+    return !window.exploitStarted && !!landing && landing.classList.contains("selected");
+}
+
+function restartForUpdate() {
+    try {
+        sessionStorage.setItem(SESSIONSTORE_APPCACHE_RELOADED_KEY, "1");
+    } catch (err) {
+        return false; // without the once-per-session flag a reload could loop
+    }
+    window.location.reload();
+    return true;
+}
 
 function registerAppCacheEventHandlers() {
     var appCache = window.applicationCache;
@@ -255,14 +301,41 @@ function registerAppCacheEventHandlers() {
         createOrUpdateAppCacheToast(message, delay);
     }
 
+    // window.appCacheUpdating: an update is downloading or being saved (run()
+    // only warns about it). window.appCacheSaving: the blocking save phase.
+    function setBusy(on) {
+        if (toast) {
+            if (on) {
+                toast.classList.add("toast-busy");
+            } else {
+                toast.classList.remove("toast-busy");
+            }
+        }
+    }
+    function updating(on) {
+        window.appCacheUpdating = !!on;
+        if (!on) {
+            window.appCacheSaving = false;
+            setBusy(false);
+        }
+    }
+    function startSaving() {
+        if (window.appCacheSaving) return;
+        window.appCacheSaving = true;
+        createOrUpdateAppCacheToast("Saving the offline copy. This can take up to a minute and the page may stop responding meanwhile; that is normal, please wait.");
+        setBusy(true);
+    }
+
     if (document.documentElement.hasAttribute("manifest")) {
         if (!navigator.onLine) {
-            createOrUpdateAppCacheToast('Offline.', 2000);
+            createOrUpdateAppCacheToast("No internet: using the copy saved on this console.", 3000);
         }
     }
 
+    // First visit: everything is saved now
     appCache.addEventListener('cached', function (e) {
-        finishAppCacheToast('Finished caching site.', 2000);
+        updating(false);
+        finishAppCacheToast("UMTX2 is saved on this console. It now works without internet too.", 4000);
     }, false);
 
     appCache.addEventListener('checking', function (e) {
@@ -270,41 +343,90 @@ function registerAppCacheEventHandlers() {
     }, false);
 
     appCache.addEventListener('downloading', function (e) {
-        createOrUpdateAppCacheToast('Downloading new cache...');
+        updating(true);
+        createOrUpdateAppCacheToast("Updating the offline copy...");
+        setBusy(true);
     }, false);
 
     appCache.addEventListener('error', function (e) {
-        // only show error toast if we're online
+        updating(false);
         if (navigator.onLine) {
-            finishAppCacheToast('Error while caching site.', 5000);
+            finishAppCacheToast("Could not check for updates. You can still jailbreak with the saved copy.", 5000);
         } else {
-            finishAppCacheToast('Offline.', 2000);
+            finishAppCacheToast("No internet: using the copy saved on this console.", 3000);
         }
     }, false);
 
     appCache.addEventListener('noupdate', function (e) {
-        finishAppCacheToast('Cache is up-to-date.', 1500);
+        updating(false);
+        finishAppCacheToast("Up to date.", 1500);
     }, false);
 
+    // The saved copy was deleted because the host no longer lists it (404/410)
     appCache.addEventListener('obsolete', function (e) {
-        finishAppCacheToast('Site is obsolete.', 5000);
-    }, false);
-
-    appCache.addEventListener('progress', function (e) {
-        var percentage = Math.round((e.loaded / e.total) * 100);
-
-        if (e.loaded == e.total) {
-            // Download complete, dismiss toast — remaining processing is background work
-            finishAppCacheToast('Cache downloaded successfully.', 2000);
-        } else {
-            createOrUpdateAppCacheToast('Downloading new cache... ' + percentage + '%');
+        updating(false);
+        if (canRestartForUpdate() && restartForUpdate()) {
+            finishAppCacheToast("Restarting the page to save it again...", 3000);
+            return;
         }
+        finishAppCacheToast("The saved copy was removed. Close and reopen this page to save it again.", 10000);
     }, false);
+
+    // WebKit posts 'progress' when an entry STARTS downloading, so the last
+    // one (loaded == total - 1) covers the last download plus storing the
+    // whole cache, which can take many seconds. loaded == total comes only
+    // right before updateready/cached, which report the result.
+    var stallTimer = null;
+    appCache.addEventListener('progress', function (e) {
+        if (stallTimer) {
+            clearTimeout(stallTimer);
+            stallTimer = null;
+        }
+        updating(true);
+        if (!e.total) {
+            createOrUpdateAppCacheToast("Updating the offline copy...");
+            return;
+        }
+        if (e.loaded >= e.total - 1) {
+            // last file, then the browser stores everything without events
+            startSaving();
+            return;
+        }
+        createOrUpdateAppCacheToast("Updating the offline copy: " + (e.loaded + 1) + " of " + e.total + " files");
+        setBusy(true);
+        stallTimer = setTimeout(function () {
+            createOrUpdateAppCacheToast("The update is slow. You can still jailbreak; if nothing changes for a minute, close and reopen the page.");
+        }, 60000);
+    }, false);
+    ['cached', 'updateready', 'noupdate', 'error', 'obsolete'].forEach(function (name) {
+        appCache.addEventListener(name, function () {
+            if (stallTimer) {
+                clearTimeout(stallTimer);
+                stallTimer = null;
+            }
+        }, false);
+    });
 
     appCache.addEventListener('updateready', function (e) {
-        if (window.applicationCache.status == window.applicationCache.UPDATEREADY) {
-            finishAppCacheToast('The site was updated. Refresh to switch to updated version.', 10000);
+        if (window.applicationCache.status != window.applicationCache.UPDATEREADY) {
+            return;
         }
+        updating(false); // the save is over: drop the spinner before the final message
+        if (window.autoJbWaiting) {
+            return; // startAutoJailbreak() restarts the page itself
+        }
+        if (canRestartForUpdate()) {
+            createOrUpdateAppCacheToast("Update saved. Restarting the page...", -1);
+            setTimeout(function () {
+                if (!canRestartForUpdate() || !restartForUpdate()) {
+                    updating(false);
+                    finishAppCacheToast("Update saved. It is used the next time you open this page.", 6000);
+                }
+            }, 1500);
+            return;
+        }
+        updating(false);
+        finishAppCacheToast("Update saved. It is used the next time you open this page.", 6000);
     }, false);
 }
 
@@ -376,6 +498,27 @@ function registerL2ButtonHandler() {
 window.run = run;
 window.registerAppCacheEventHandlers = registerAppCacheEventHandlers;
 window.startAutoJailbreak = startAutoJailbreak;
+/**
+ * The full payload list (payload_map.js, loaded from the network after the
+ * cached offline list) has arrived: redraw what shows payloads right now.
+ * A redraw only rebuilds DOM; queued sends hold their own copies.
+ */
+window.onFullPayloadMap = function () {
+    var payloadsView = document.getElementById("payloads-view");
+    if (payloadsView && payloadsView.firstChild && window.payloadsViewMode !== undefined) {
+        populatePayloadsPage(window.payloadsViewMode);
+    }
+    var settingsView = document.getElementById("settings-view");
+    if (window.settingsMode && settingsView && settingsView.classList.contains("selected")) {
+        populateSettingsGrid();
+    }
+    var licenses = document.getElementById("licenses-modal");
+    if (licenses && licenses.classList.contains("show")) {
+        populateLicensesContent();
+    }
+    renderAutoLaunchCard();
+};
+
 /** Leave the auto jailbreak screen for the landing page. */
 function showLandingPage() {
     document.documentElement.classList.remove("auto-jb");
