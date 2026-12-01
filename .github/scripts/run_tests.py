@@ -314,6 +314,23 @@ def test_appcache():
         if not any(key_file in f for f in cached_files):
             errors.append(f"cache.appcache missing key file: {key_file}")
 
+    # Every "path #sha256" entry must match the file: a stale manifest (not
+    # regenerated after a change) is what self-hosted instances and offline
+    # bundles serve, and browsers then never see the update.
+    import hashlib
+    stale = []
+    for line in lines:
+        line = line.strip()
+        if " #" not in line:
+            continue
+        ref, digest = line.split(" #", 1)
+        path = BASE_DIR / ("index.html" if ref == "/" else ref)
+        if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() != digest.strip():
+            stale.append(ref)
+    if stale:
+        errors.append("cache.appcache is stale (run appcache_manifest_generator.py -d document/en/ps5); "
+                      "hash mismatch for: " + ", ".join(stale[:10]))
+
     # main.js loads this elfldr inside the browser after the kernel exploit;
     # without it in the appcache the jailbreak cannot load payloads offline.
     if "payloads/elfldr/latest/elfldr-ps5.elf" not in cached_files:

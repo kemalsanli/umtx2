@@ -49,6 +49,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Keep the committed manifest in sync with the payloads. GitHub Pages
+      # regenerates it at deploy, but self-hosted instances and offline
+      # bundles serve the repo as it is: a stale manifest means browsers never
+      # see the update. Fails (and nothing is committed) if the appcache would
+      # go over its budget.
+      - name: Regenerate appcache manifest
+        run: |
+          python appcache_manifest_generator.py -d document/en/ps5
+
       - name: Commit changes
         if: success()
         run: |
