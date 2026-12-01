@@ -21,6 +21,8 @@ window.SETTINGS_AUTO_JAILBREAK = "auto_jailbreak";
 // exploit ran.
 window.SESSIONSTORE_AUTO_JB_ATTEMPTS = "auto_jb_attempts";
 window.SESSIONSTORE_KERNEL_EXPLOITED = "kernel_exploited";
+// Set by "Go to payloads", so its retry reload keeps the same quiet path
+window.SESSIONSTORE_GO_TO_PAYLOADS = "go_to_payloads";
 // Set when the page restarted itself into an updated offline copy: at most
 // once per browser session (see restartForUpdate in js/app.js)
 window.SESSIONSTORE_APPCACHE_RELOADED_KEY = "appcache_reloaded";

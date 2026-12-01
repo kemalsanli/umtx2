@@ -386,6 +386,9 @@ def test_offline_payload_map():
         if n > 1:
             raise AssertionError("payload_map_offline.js must hold one version per payload, found " + str(n))
 
+    if re.search(r'changelog: \[(?!\])', text):
+        raise AssertionError("payload_map_offline.js carries release notes: an edited note would change the cached file")
+
     for f in ("payload_map.js", "payload_map_offline.js"):
         tops = re.findall(r'^(?:const|let|var)\s+\w+', (BASE_DIR / f).read_text(), re.MULTILINE)
         if tops:

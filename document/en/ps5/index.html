@@ -50,7 +50,10 @@
                 </svg>
             </button>
             <a href="https://github.com/kemalsanli" target="_blank" class="profile-btn" aria-label="GitHub Profile">
-                <img src="https://github.com/kemalsanli.png" alt="kemalsanli" class="profile-img" onerror="this.onerror=null;this.src='assets/profile.png';">
+                <!-- Local picture first: a remote image would hold back window.onload
+                     (and with it the auto jailbreak) on a slow or offline network.
+                     The GitHub avatar replaces it after load. -->
+                <img src="assets/profile.png" data-src="https://github.com/kemalsanli.png" alt="kemalsanli" class="profile-img" id="profile-img">
                 <span class="profile-status"></span>
             </a>
             <span class="ps5-clock" id="ps5-clock">00:00</span>
@@ -299,6 +302,13 @@
         registerL2ButtonHandler();
         registerKonamiCode();
         window.onload = function () {
+            // the GitHub avatar, now that it can no longer delay this handler
+            var avatar = document.getElementById("profile-img");
+            if (avatar && avatar.getAttribute("data-src")) {
+                var remote = new Image();
+                remote.onload = function () { avatar.src = remote.src; };
+                remote.src = avatar.getAttribute("data-src");
+            }
             let autoload = sessionStorage.getItem(SESSIONSTORE_ON_LOAD_AUTORUN_KEY);
             // An auto run, and its reload after a crash, go through
             // startAutoJailbreak(), which counts and caps the attempts.
@@ -315,6 +325,10 @@
                     revealLandingButtons();
                 });
             } else if (autoload && autoload != "auto") {
+                // a retry of "Go to payloads" keeps its quiet sender-only path
+                if (autoload == "wkonly" && sessionStorage.getItem(SESSIONSTORE_GO_TO_PAYLOADS)) {
+                    showAlreadyJailbroken();
+                }
                 revealLandingButtons();
                 run(autoload == "wkonly", false);
             } else {

@@ -981,7 +981,9 @@ def generate_payload_map_js(payloads_config: List[Dict], offline: bool = False) 
             lines.append(f'                releaseDate: "{ver["releaseDate"]}",')
             lines.append(f'                isDefault: {"true" if ver["isDefault"] else "false"},')
             lines.append(f'                isPreRelease: {"true" if ver.get("isPreRelease", False) else "false"},')
-            lines.append(f'                changelog: {json.dumps(ver.get("changelog", []))}')
+            # offline: no release notes, so an edited note cannot change the
+            # cached file (every console would download the whole cache again)
+            lines.append(f'                changelog: {json.dumps([] if offline else ver.get("changelog", []))}')
             lines.append("            },")
         lines.append("        ],")
 

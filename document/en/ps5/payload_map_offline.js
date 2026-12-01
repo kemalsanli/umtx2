@@ -73,7 +73,7 @@ window.payload_map_offline = [
                 releaseDate: "2025-12-25",
                 isDefault: true,
                 isPreRelease: false,
-                changelog: ["etaHEN 2.5B Change log", "Added the option to choose cheats repo source when updating via internet (etaHEN or GoldHEN Repos)", "Added Unpause kstuff on game close option", "Added fewer notifications with new notification type with icon", "Added Manual Fan threshold setting to the etaHEN toolbox settings", "Added (Beta) Game/App dumper to the Game options menu featuring PS5 App Dumper 1.08 by @EchoStretch", "WebMAN Games rewrite with fixed M.2 Support including many different WebMAN Games fixes", "Added custom \u2605 Delete option to delete game/app patches and more", "*Experimental* PS4 FPS Section"]
+                changelog: []
             },
         ],
         supportedFirmwares: ["3.", "4.", "5."],
@@ -102,7 +102,7 @@ window.payload_map_offline = [
                 releaseDate: "2026-11-08",
                 isDefault: true,
                 isPreRelease: false,
-                changelog: ["cmd: initialize addr_len before accept() in ftp_data_open"]
+                changelog: []
             },
         ],
         toPort: 9021,
@@ -130,7 +130,7 @@ window.payload_map_offline = [
                 releaseDate: "2026-11-08",
                 isDefault: true,
                 isPreRelease: false,
-                changelog: ["Introduced configuration format v2, with separate config.ini and profiles.ini, automatic migration, and runtime reloads.", "Improved mount and launch recovery, including safer cleanup of sandbox layers and handling for M.2 storage.", "Made library scans more resilient to inaccessible folders and source changes.", "Improved metadata and filename handling for PS4 trophies, sce_sys files, and dynamic libraries.", "Added browser back navigation, an option to disable startup library notifications, and better support for long image mount paths."]
+                changelog: []
             },
         ],
         supportedFirmwares: ["3.", "4.", "5."],
@@ -159,7 +159,7 @@ window.payload_map_offline = [
                 releaseDate: "2026-11-30",
                 isDefault: true,
                 isPreRelease: true,
-                changelog: ["\u26a0 This is a pre-release version. Use with caution.", "**Kstuff-ng 1.01 Beta Supports Firmware 1.00-13.60**", "A huge thanks to @sleirsgoevy for the help and creating this project, and to @drakmor, @ArkSama, @AsakuraFuuko,  @zecoxao, @flatz, @idlesauce, @buzzer-re and @Al-Azif  and everyone else who contributed. Your work and support are greatly appreciated!", "\ud83d\udd39 Changelog", "Improved FPKG installation reliability, including MDSR stabilization and GET_BACKTRACE response handling.", "Fixed repeated FPKG installation attempts on 12.xx firmware.", "Optimized PFS AES-XTS reads and HMAC processing.", "Reduced repeated memory mappings during SELF loading and chained crypto requests.", "Added automated release builds, CodeQL checks, and pinned crypto library submodules.", "\ud83d\udcc2 Original Source:", "[github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb](https://github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb)"]
+                changelog: []
             },
         ],
         toPort: 9021,
@@ -187,7 +187,7 @@ window.payload_map_offline = [
                 releaseDate: "2026-11-30",
                 isDefault: true,
                 isPreRelease: false,
-                changelog: ["**Payload API**: Other payloads can now check for and install their own updates, and start installed payloads, through a small HTTP API (`/api/v1/`) instead of touching Payload Manager's files. Updates come from the same catalog the payload was installed from. It can be turned off with the new **Payload API** setting. See [PAYLOAD_API.md](PAYLOAD_API.md) for details ([#170](https://github.com/itsPLK/ps5-payload-manager/issues/170)).", "**New Payload Categories**: Added translations for the **Games**, **Files & Saves** and **Monitoring & Debugging** categories used by the official repository.", "---", "You do **not** need to manually download or replace your original `pldmgr.elf` file.", "Simply install the update directly within the Payload Manager app (from the repository).", "The updated version will automatically launch on every subsequent startup, regardless of whether you load the old or new `.elf` file initially."]
+                changelog: []
             },
         ],
         toPort: 9021,
@@ -215,7 +215,7 @@ window.payload_map_offline = [
                 releaseDate: "2026-08-04",
                 isDefault: true,
                 isPreRelease: false,
-                changelog: ["IPv6 support", "Quiet mode", "Yandex.DNS fix (remove old nanodns.ini)"]
+                changelog: []
             },
         ],
         supportedFirmwares: ["3.", "4.", "5."],

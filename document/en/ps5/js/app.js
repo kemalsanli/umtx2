@@ -575,6 +575,7 @@ function showAlreadyJailbroken() {
         jb.onclick = function () {
             if (window.exploitStarted) return;
             jb.textContent = "Opening payloads...";
+            sessionStorage.setItem(SESSIONSTORE_GO_TO_PAYLOADS, "1");
             run(true);
         };
     }
