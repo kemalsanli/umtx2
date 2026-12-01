@@ -12,6 +12,7 @@ This is a custom fork of [idlesauce/umtx2](https://github.com/idlesauce/umtx2). 
 - A browser crash after the kernel exploit no longer re-runs the exploit on reload (the autorun flag is cleared as soon as the kernel exploit succeeds)
 
 ### Added
+- **nanoDNS available offline** — added to the offline set (~0.13 MB) so a DNS proxy that blocks PSN/update domains can be started without internet
 - **kstuff-ng** — FPKG enabler by EchoStretch with drakmor's integrated work (FW 1.00–13.60)
 - **Run Payload Manager after jailbreak** — switch on the landing page; sends Payload Manager after a fresh jailbreak so its own autoload list runs
 - **Offline tags** — payloads available offline are tagged and listed first

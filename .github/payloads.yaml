@@ -439,6 +439,7 @@ payloads:
     sourceType: github-release
     sourceRepo: drakmor/nanoDNS
     sourcePattern: nanodns.elf
+    offlineCache: true
     toPort: 9021
     supportedFirmwares: ["3.", "4.", "5."]
     license:
