@@ -506,15 +506,15 @@ async function main(userlandRW, wkOnly = false) {
     }
 
     let is_elfldr_running = await probe_sb_elfldr();
-    // Auto jailbreak has no button press in front of the kernel exploit, so
-    // elfldr alone is not enough to tell that this console is already
-    // jailbroken (elfldr may have been closed). A homebrew service listening
-    // means it is, and the kernel exploit must not run again. Ports:
+    // A second kernel exploit crashes the console, so it must never run on
+    // a console that is already jailbroken, with or without a button press.
+    // elfldr alone is not enough to tell (it may have been closed): any
+    // homebrew service listening means the console is jailbroken. Ports:
     // Payload Manager 8084, ftpsrv 2121, klogsrv 3232, ShadowMount+ 10101,
-    // BFpilot 5905.
+    // BFpilot 5905. (bind() probes: nothing is sent to these services.)
     const auto_started = !!window.autoJailbreakStarted;
     let jb_service_port = 0;
-    if (auto_started && !is_elfldr_running) {
+    if (!is_elfldr_running) {
         for (let port of [8084, 2121, 3232, 10101, 5905]) {
             if (await probe_sb_elfldr(port)) {
                 jb_service_port = port;
@@ -527,8 +527,8 @@ async function main(userlandRW, wkOnly = false) {
     const elfldr_was_running = is_elfldr_running;
     await log("is elfldr running: " + is_elfldr_running, LogLevel.INFO);
     if (wkOnly && !is_elfldr_running) {
-        // Auto mode never stops for a dialog: the payload list still opens
-        let res = auto_started || confirm("elfldr doesnt seem to be running and in webkit only mode it wont be loaded, continue?");
+        // Auto mode and "Go to payloads" never stop for a dialog: the payload list still opens
+        let res = auto_started || window.alreadyJailbroken || confirm("elfldr doesnt seem to be running and in webkit only mode it wont be loaded, continue?");
         if (!res) {
             throw new Error("Aborted");
         }
@@ -548,14 +548,10 @@ async function main(userlandRW, wkOnly = false) {
     }
 
     if (!wkOnly && is_elfldr_running) {
-        // Auto jailbreak never asks: it never runs the kernel exploit twice
-        if (auto_started) {
-            autoJbStep("sender");
-        }
-        let res = auto_started || confirm("elfldr seems to be running, would you like to skip the kernel exploit, and switch to sender-only mode?");
-        if (res) {
-            wkOnly = true;
-        }
+        // Never ask: a wrong answer would run the kernel exploit twice
+        autoJbStep("sender");
+        await log("elfldr is running, this console is already jailbroken: skipping the kernel exploit", LogLevel.WARN);
+        wkOnly = true;
     }
 
     // With the Payload Manager auto-launch on, Payload Manager goes out first
@@ -1315,7 +1311,10 @@ async function main(userlandRW, wkOnly = false) {
     }
 
     // await log("Done, switching to payloads screen...", LogLevel.INFO);
-    if (auto_started) {
+    if (window.alreadyJailbroken && !auto_started) {
+        // "Go to payloads": landing page -> payload list, one transition
+        await switchPage("payloads-view");
+    } else if (auto_started) {
         autoJbStep("done");
         sessionStorage.removeItem(SESSIONSTORE_AUTO_JB_ATTEMPTS); // the cap counts failures in a row
         await switchPage("payloads-view", false);

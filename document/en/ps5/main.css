@@ -1349,6 +1349,40 @@ html.auto-jb #pre-jb-view > .auto-jb-panel {
     to { transform: rotate(360deg); }
 }
 
+/* Landing buttons wait for the "already jailbroken" check (js/app.js),
+   then fade in. The animation shows them after 2 s even if the script
+   never removes the class, so they can never stay hidden. */
+#pre-jb-view > .btn,
+#pre-jb-view > .startup-card,
+#pre-jb-view > .already-jb-note,
+#pre-jb-view > .auto-jb-panel {
+    transition: opacity 0.25s ease;
+}
+
+html.jb-checking #pre-jb-view > .btn,
+html.jb-checking #pre-jb-view > .startup-card,
+html.jb-checking #pre-jb-view > .already-jb-note,
+html.jb-checking #pre-jb-view > .auto-jb-panel {
+    opacity: 0;
+    -webkit-animation: jb-reveal 0s linear 2s forwards;
+    animation: jb-reveal 0s linear 2s forwards;
+}
+
+@-webkit-keyframes jb-reveal {
+    to { opacity: 1; }
+}
+
+@keyframes jb-reveal {
+    to { opacity: 1; }
+}
+
+/* "Already jailbroken" line above the landing buttons */
+.already-jb-note {
+    margin-bottom: 0.9rem;
+    font-size: 1rem;
+    color: var(--text-color-secondary);
+}
+
 /* Option that belongs to the card above it */
 .startup-subcard {
     width: calc(50% - 2rem);

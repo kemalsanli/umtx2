@@ -42,8 +42,9 @@ async function run(wkonly, animate) {
     }
     window.exploitStarted = true;
 
-    // Auto mode keeps its progress screen; the log console is for manual runs
-    if (!document.documentElement.classList.contains("auto-jb")) {
+    // Auto mode keeps its progress screen and "Go to payloads" its landing
+    // page; the log console is for a manual jailbreak
+    if (!document.documentElement.classList.contains("auto-jb") && !window.alreadyJailbroken) {
         await switchPage("console-view", animate);
     }
 
@@ -64,6 +65,7 @@ async function run(wkonly, animate) {
         log("Webkit exploit failed: " + error, LogLevel.ERROR);
 
         autoJbStep(null, "The WebKit exploit failed, retrying...");
+        alreadyJailbrokenStatus("Could not open the payloads, retrying...");
         log("Retrying in 2 seconds...", LogLevel.LOG);
         await new Promise(function (resolve) { setTimeout(resolve, 2000); });
         window.location.reload();
@@ -78,6 +80,7 @@ async function run(wkonly, animate) {
     }
 
     autoJbStep(null, "The jailbreak failed, retrying...");
+    alreadyJailbrokenStatus("Could not open the payloads, retrying...");
     log("Retrying in 4 seconds...", LogLevel.LOG);
     await new Promise(function (resolve) { setTimeout(resolve, 4000); });
     window.location.reload();
@@ -518,6 +521,78 @@ window.onFullPayloadMap = function () {
     }
     renderAutoLaunchCard();
 };
+
+/**
+ * Exploit-free check whether this console is already jailbroken.
+ *
+ * A normal page cannot test elfldr: browsers only reach a port by sending a
+ * request, and elfldr takes what it receives as a payload. The bundled
+ * elfldr (0.21) reads until the connection closes, so a probe would keep
+ * it busy and then hand it the request text; newer elfldr builds (0.25+)
+ * even run the file named in a GET request. elfldr is therefore checked
+ * only after the WebKit exploit, by trying to bind its port (no data sent).
+ *
+ * What a page can test safely is a homebrew web UI: Payload Manager serves
+ * one on 127.0.0.1:8084 only on a jailbroken console. If its icon loads,
+ * the console is certainly jailbroken; if not, nothing is known and the
+ * usual checks after the WebKit exploit apply.
+ */
+var PAYLOAD_MANAGER_URL = "http://127.0.0.1:8084/";
+
+function detectRunningPayloadManager(callback) {
+    var done = false;
+    function finish(running) {
+        if (done) return;
+        done = true;
+        callback(running);
+    }
+    try {
+        var img = new Image();
+        img.onload = function () { finish(true); };
+        img.onerror = function () { finish(false); };
+        setTimeout(function () { finish(false); }, 1500);
+        // cache-buster: a cached icon must not look like a running server
+        img.src = PAYLOAD_MANAGER_URL + "favicon.svg?t=" + Date.now();
+    } catch (e) {
+        finish(false);
+    }
+}
+
+/**
+ * Landing page for a console that is already jailbroken: one button, to our
+ * payload list (sender-only mode, no kernel exploit). Payload Manager is
+ * only the signal here, not a destination. A second kernel exploit would
+ * crash the console, so the Jailbreak button is not offered.
+ */
+function showAlreadyJailbroken() {
+    if (window.exploitStarted) return;
+    window.alreadyJailbroken = true;
+    var note = document.getElementById("already-jb-note");
+    if (note) note.style.display = "";
+    var jb = document.getElementById("run-jb");
+    if (jb) {
+        jb.textContent = "Go to payloads";
+        jb.onclick = function () {
+            if (window.exploitStarted) return;
+            jb.textContent = "Opening payloads...";
+            run(true);
+        };
+    }
+    var wk = document.getElementById("run-wk-only");
+    if (wk) wk.style.display = "none";
+}
+
+/** Status line of the "already jailbroken" landing page (failures). */
+function alreadyJailbrokenStatus(text) {
+    if (!window.alreadyJailbroken) return;
+    var note = document.getElementById("already-jb-note");
+    if (note) note.textContent = text;
+}
+
+/** Fade the landing buttons in once the check above is done. */
+function revealLandingButtons() {
+    document.documentElement.classList.remove("jb-checking");
+}
 
 /** Leave the auto jailbreak screen for the landing page. */
 function showLandingPage() {

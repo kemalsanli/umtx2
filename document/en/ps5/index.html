@@ -6,6 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="main.css">
     <script>
+        // The landing buttons fade in once the "already jailbroken" check is
+        // done (normally < 100 ms), so "Jailbreak" never flips to something
+        // else in front of the user. CSS shows them after 2 s regardless.
+        document.documentElement.className += " jb-checking";
         // Auto jailbreak: show the auto screen from the first paint. Mirrors
         // isAutoJailbreak() and startAutoJailbreak(), which load later; keep
         // the keys in sync with js/constants.js.
@@ -64,6 +68,8 @@
                 <div class="auto-jb-bar"><div class="auto-jb-bar-fill" id="auto-jb-bar-fill"></div></div>
                 <div class="auto-jb-status" id="auto-jb-status"></div>
             </div>
+            <!-- Shown when the console is found already jailbroken (showAlreadyJailbroken in js/app.js) -->
+            <div id="already-jb-note" class="already-jb-note" style="display: none;">This console is already jailbroken.</div>
             <a tabindex="0" class="btn fw-bold" id="run-jb" onclick="run()">Jailbreak</a>
             <a tabindex="0" class="btn" style="padding: 0.5rem 2rem; font-size: 1rem;" id="run-wk-only"
                 onclick="run(true)">Webkit-only (sender)</a>
@@ -298,11 +304,27 @@
             // startAutoJailbreak(), which counts and caps the attempts.
             // Manual runs ("kernel"/"wkonly") keep their usual retry.
             if (isAutoJailbreak() && (!autoload || autoload == "auto")) {
-                startAutoJailbreak();
+                // Already jailbroken: start nothing, offer the payload list
+                detectRunningPayloadManager(function (running) {
+                    if (running) {
+                        showLandingPage();
+                        showAlreadyJailbroken();
+                    } else {
+                        startAutoJailbreak();
+                    }
+                    revealLandingButtons();
+                });
             } else if (autoload && autoload != "auto") {
+                revealLandingButtons();
                 run(autoload == "wkonly", false);
             } else {
                 document.documentElement.classList.remove("auto-jb");
+                detectRunningPayloadManager(function (running) {
+                    if (running) {
+                        showAlreadyJailbroken();
+                    }
+                    revealLandingButtons();
+                });
             }
         };
     </script>
