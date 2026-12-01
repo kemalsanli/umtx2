@@ -6,6 +6,8 @@ This is a custom fork of [idlesauce/umtx2](https://github.com/idlesauce/umtx2). 
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-01
+
 ### Fixed
 - **Offline jailbreak and payloads now work.** The in-browser elfldr (`payloads/elfldr/latest/`) was never in the AppCache, so without internet the jailbreak could not load elfldr and every payload failed. It is now always cached. Verified on a PS5 with the host unreachable
 - **Smaller, reliable AppCache.** The cache held the default version of every payload (~45 MB) and failed to install on the console. It now holds a fixed offline set of ~15.5 MB: Payload Manager, ShadowMountPlus, kstuff-ng, ftpsrv and etaHEN. Other payloads still load from the host when online
