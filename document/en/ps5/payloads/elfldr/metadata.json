@@ -161,5 +161,20 @@
   "license": {
     "type": "Unknown",
     "url": "https://github.com/ps5-payload-dev/elfldr/blob/main/LICENSE"
-  }
+  },
+  "skippedReleases": [
+    "v0.12",
+    "v0.13",
+    "v0.14",
+    "v0.14.1",
+    "v0.15",
+    "v0.16",
+    "v0.17",
+    "v0.18",
+    "v0.18.1",
+    "v0.19",
+    "v0.20",
+    "v0.20.1",
+    "v0.20.2"
+  ]
 }

@@ -85,5 +85,16 @@
   "license": {
     "type": "Unknown",
     "url": "https://github.com/ps5-payload-dev/klogsrv/blob/main/LICENSE"
-  }
+  },
+  "skippedReleases": [
+    "v0.4",
+    "v0.4.1",
+    "v0.5",
+    "v0.5.1",
+    "v0.5.2",
+    "v0.5.3",
+    "v0.6",
+    "v0.6.1",
+    "v0.6.2"
+  ]
 }

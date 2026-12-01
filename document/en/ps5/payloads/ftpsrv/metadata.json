@@ -299,5 +299,20 @@
     "type": "Unknown",
     "url": "https://github.com/ps5-payload-dev/ftpsrv/blob/main/LICENSE"
   },
-  "offlineCache": true
+  "offlineCache": true,
+  "skippedReleases": [
+    "v0.10",
+    "v0.10.1",
+    "v0.10.2",
+    "v0.11",
+    "v0.11.1",
+    "v0.11.2",
+    "v0.11.3",
+    "v0.12",
+    "v0.12.1",
+    "v0.12.2",
+    "v0.7",
+    "v0.8",
+    "v0.9"
+  ]
 }

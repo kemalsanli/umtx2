@@ -96,5 +96,22 @@
   "license": {
     "type": "Unknown",
     "url": "https://github.com/ps5-payload-dev/shsrv/blob/main/LICENSE"
-  }
+  },
+  "skippedReleases": [
+    "v0.10",
+    "v0.10.1",
+    "v0.12",
+    "v0.13",
+    "v0.13.1",
+    "v0.14",
+    "v0.15",
+    "v0.16",
+    "v0.16.1",
+    "v0.16.2",
+    "v0.5",
+    "v0.6",
+    "v0.7",
+    "v0.8",
+    "v0.9"
+  ]
 }

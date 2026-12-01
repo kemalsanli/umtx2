@@ -24,7 +24,6 @@
       "isDefault": true,
       "isPreRelease": false,
       "changelog": [
-        "\u26a0 This is a pre-release version. Use with caution.",
         "IPv6 support",
         "Quiet mode",
         "Yandex.DNS fix (remove old nanodns.ini)"
