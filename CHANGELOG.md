@@ -13,7 +13,7 @@ This is a custom fork of [idlesauce/umtx2](https://github.com/idlesauce/umtx2). 
 
 ### Added
 - **Add UMTX2 to Media** — after the jailbreak, one tap adds a UMTX2 tile to the PS5 Media tab that opens this site. Repeat taps are safe ("UMTX2 is in Media") and restore a removed tile. Replaces the PKG, which is no longer recommended: its release was removed and the file moved to `obsolete/` (credit to u/Mashm4n kept)
-- **UMTX2 Launcher payload** (`payload/umtx2-launcher`, GPL-3.0) — the payload behind the button; built with the PS5 Payload SDK and committed, never built in CI
+- **UMTX2 Launcher payload** (`payload/umtx2-launcher`, GPL-3.0) — the payload behind the button; built with the PS5 Payload SDK and committed, never built in CI; a generic version for any URL is published as [ps5-shortcut-payload-creator](https://github.com/kemalsanli/ps5-shortcut-payload-creator)
 - **nanoDNS available offline** — added to the offline set (~0.13 MB) so a DNS proxy that blocks PSN/update domains can be started without internet
 - **kstuff-ng** — FPKG enabler by EchoStretch with drakmor's integrated work (FW 1.00–13.60)
 - **Run Payload Manager after jailbreak** — switch on the landing page; sends Payload Manager after a fresh jailbreak so its own autoload list runs
