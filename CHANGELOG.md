@@ -6,6 +6,9 @@ This is a custom fork of [idlesauce/umtx2](https://github.com/idlesauce/umtx2). 
 
 ## [Unreleased]
 
+### Added
+- **PS5 Linux Loader** — boots Linux on the PS5 through HV exploits, by theflow, c0w and the ps5-linux contributors (GPL-3.0, release binaries v1.0–v2.5, FW 3.00–5.50 in this host). Loaded from the host, not in the offline set. Its description warns that it must not run together with etaHEN or kstuff. Requested in kemalsanli/umtx2-self-hosted
+
 ## [2.2.0] - 2026-12-01
 
 ### Fixed
