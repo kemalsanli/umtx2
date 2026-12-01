@@ -50,6 +50,32 @@ function renderAutoLaunchCard() {
         card.classList.remove("on");
     }
     card.setAttribute("aria-checked", enabled ? "true" : "false");
+
+    var sub = document.getElementById("autojb-card");
+    if (sub) {
+        var autoJb = isAutoJailbreak();
+        sub.style.display = enabled ? "" : "none";
+        if (autoJb) {
+            sub.classList.add("on");
+        } else {
+            sub.classList.remove("on");
+        }
+        sub.setAttribute("aria-checked", autoJb ? "true" : "false");
+    }
+}
+
+/**
+ * Flip the auto jailbreak option (sub-card under the Payload Manager card).
+ */
+function toggleAutoJailbreak() {
+    var enabled = !isAutoJailbreak();
+    setAutoJailbreak(enabled);
+    if (enabled) {
+        sessionStorage.removeItem(SESSIONSTORE_AUTO_JB_ATTEMPTS);
+    }
+    renderAutoLaunchCard();
+    showToast(enabled ? "The jailbreak will start when the page opens. Turn it off from the payload list."
+        : "Auto jailbreak off", TOAST_SUCCESS_TIMEOUT);
 }
 
 /**
@@ -57,9 +83,16 @@ function renderAutoLaunchCard() {
  */
 function toggleAutoLaunchPayloadManager() {
     var enabled = !isAutoLaunchPayloadManager();
+    var hadAutoJailbreak = isAutoJailbreak();
     setAutoLaunchPayloadManager(enabled);
+    if (!enabled) {
+        // The auto jailbreak belongs to this option: turn it off with it
+        setAutoJailbreak(false);
+    }
     renderAutoLaunchCard();
-    showToast(enabled ? "Payload Manager will launch after jailbreak" : "Payload Manager auto-launch off", TOAST_SUCCESS_TIMEOUT);
+    showToast(enabled ? "Payload Manager will launch after jailbreak"
+        : (hadAutoJailbreak ? "Payload Manager auto-launch and auto jailbreak off" : "Payload Manager auto-launch off"),
+        TOAST_SUCCESS_TIMEOUT);
 }
 
 /**
@@ -381,6 +414,7 @@ async function refreshPayloads() {
 window.openSettings = openSettings;
 window.renderAutoLaunchCard = renderAutoLaunchCard;
 window.toggleAutoLaunchPayloadManager = toggleAutoLaunchPayloadManager;
+window.toggleAutoJailbreak = toggleAutoJailbreak;
 window.closeSettings = closeSettings;
 window.populateSettingsGrid = populateSettingsGrid;
 window.refreshPayloads = refreshPayloads;

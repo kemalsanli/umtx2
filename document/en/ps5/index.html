@@ -5,6 +5,29 @@
     <title>PS5 UMTX2 Jailbreak</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="main.css">
+    <script>
+        // Auto jailbreak: show the auto screen from the first paint. Mirrors
+        // isAutoJailbreak() and startAutoJailbreak(), which load later; keep
+        // the keys in sync with js/constants.js.
+        try {
+            if (localStorage.getItem("autolaunch_payload_manager") === "true" &&
+                localStorage.getItem("auto_jailbreak") === "true" &&
+                (!sessionStorage.getItem("on_load_autorun") || sessionStorage.getItem("on_load_autorun") === "auto") &&
+                parseInt(sessionStorage.getItem("auto_jb_attempts") || "0", 10) < 3) {
+                document.documentElement.className += " auto-jb";
+                // Failsafe: if nothing has started after 8 s (and no update
+                // is on the way), show the normal landing page and do not
+                // start automatically any more on this load
+                setTimeout(function () {
+                    if (!window.exploitStarted && !window.autoJbWaiting) {
+                        window.autoJbTimedOut = true;
+                        document.documentElement.className =
+                            document.documentElement.className.replace(/\s*auto-jb\b/g, "");
+                    }
+                }, 8000);
+            }
+        } catch (e) { }
+    </script>
 </head>
 
 <!-- body is set up as three rows: auto 1fr auto -->
@@ -35,6 +58,12 @@
     <!-- Row 2 -->
     <div id="main-content">
         <div id="pre-jb-view" class="d-flex align-items-center justify-content-center flex-direction-column selected">
+            <!-- Auto jailbreak screen, shown instead of the buttons below (html.auto-jb) -->
+            <div id="auto-jb-panel" class="auto-jb-panel">
+                <div class="auto-jb-title" id="auto-jb-title">Jailbreaking</div>
+                <div class="auto-jb-bar"><div class="auto-jb-bar-fill" id="auto-jb-bar-fill"></div></div>
+                <div class="auto-jb-status" id="auto-jb-status"></div>
+            </div>
             <a tabindex="0" class="btn fw-bold" id="run-jb" onclick="run()">Jailbreak</a>
             <a tabindex="0" class="btn" style="padding: 0.5rem 2rem; font-size: 1rem;" id="run-wk-only"
                 onclick="run(true)">Webkit-only (sender)</a>
@@ -42,6 +71,12 @@
             <a tabindex="0" role="switch" aria-checked="false" id="autolaunch-card" class="startup-card"
                 style="display: none;" onclick="toggleAutoLaunchPayloadManager()">
                 <span class="startup-card-text">Run Payload Manager after jailbreak</span>
+                <span class="startup-card-switch"><span class="startup-card-knob"></span></span>
+            </a>
+            <!-- Shown only while the card above is on -->
+            <a tabindex="0" role="switch" aria-checked="false" id="autojb-card" class="startup-card startup-subcard"
+                style="display: none;" onclick="toggleAutoJailbreak()">
+                <span class="startup-card-text">Jailbreak as soon as the page opens</span>
                 <span class="startup-card-switch"><span class="startup-card-knob"></span></span>
             </a>
             <div class="credits-link">
@@ -235,8 +270,15 @@
         registerKonamiCode();
         window.onload = function () {
             let autoload = sessionStorage.getItem(SESSIONSTORE_ON_LOAD_AUTORUN_KEY);
-            if (autoload) {
+            // An auto run, and its reload after a crash, go through
+            // startAutoJailbreak(), which counts and caps the attempts.
+            // Manual runs ("kernel"/"wkonly") keep their usual retry.
+            if (isAutoJailbreak() && (!autoload || autoload == "auto")) {
+                startAutoJailbreak();
+            } else if (autoload && autoload != "auto") {
                 run(autoload == "wkonly", false);
+            } else {
+                document.documentElement.classList.remove("auto-jb");
             }
         };
     </script>

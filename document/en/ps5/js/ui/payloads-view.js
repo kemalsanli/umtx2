@@ -26,11 +26,34 @@ function populatePayloadsPage(wkOnlyMode) {
     // "Add UMTX2 to Media": one tap sends the launcher payload, which adds a
     // UMTX2 tile to the Media tab (or reports that it is already there).
     var launcher = payload_map.find(function (p) { return p.id === MEDIA_LAUNCHER_ID; });
+    var mediaRow = null;
+    if (launcher || isAutoJailbreak()) {
+        mediaRow = document.createElement("div");
+        mediaRow.className = "media-launcher-row";
+        payloadsView.appendChild(mediaRow);
+    }
+
+    // Auto jailbreak on: the way to turn it off after a jailbreak (the
+    // landing page with its switches is skipped in auto mode)
+    if (isAutoJailbreak()) {
+        var autoOff = document.createElement("a");
+        autoOff.className = "media-launcher-btn auto-jb-off-btn";
+        autoOff.tabIndex = 0;
+        autoOff.textContent = "Auto jailbreak is on \u00b7 Turn off";
+        autoOff.addEventListener("click", function () {
+            setAutoJailbreak(false);
+            renderAutoLaunchCard();
+            if (autoOff.parentNode) {
+                autoOff.parentNode.removeChild(autoOff);
+            }
+            showToast("Auto jailbreak off. Next time the page waits for the Jailbreak button.", TOAST_SUCCESS_TIMEOUT);
+        });
+        mediaRow.appendChild(autoOff);
+    }
+
     if (launcher) {
         // Small pill on the right of a full-width row, styled like the
         // settings "Refresh" button
-        var mediaRow = document.createElement("div");
-        mediaRow.className = "media-launcher-row";
 
         var mediaButton = document.createElement("a");
         mediaButton.className = "media-launcher-btn";
@@ -73,7 +96,6 @@ function populatePayloadsPage(wkOnlyMode) {
             detail.filePath = version.filePath;
             window.dispatchEvent(new CustomEvent(MAINLOOP_EXECUTE_PAYLOAD_REQUEST, { detail: detail }));
         });
-        payloadsView.appendChild(mediaRow);
     }
 
     var orderedPayloads = getOrderedPayloads();

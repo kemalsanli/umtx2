@@ -21,6 +21,7 @@ A web-based PS5 jailbreak host. Open it in your PS5 browser, pick your firmware,
 - **PS5-optimized UI** — Designed for DualSense navigation and the PS5 browser
 - **Offline support** — After the first load the jailbreak works without internet. Payload Manager, ShadowMountPlus, kstuff-ng, ftpsrv, etaHEN and nanoDNS are cached for offline use (tagged "Offline"); other payloads load from the host when online
 - **Run Payload Manager after jailbreak** — Optional switch on the landing page; Payload Manager then runs its own autoload list
+- **Jailbreak as soon as the page opens** — Optional, under the Payload Manager switch: open the page (or the UMTX2 tile in Media) and it jailbreaks and starts Payload Manager by itself, in about 3.5 s. Turn it off with "Auto jailbreak is on · Turn off" above the payload list. It recognises an already jailbroken console by elfldr or a running homebrew service (Payload Manager, ftpsrv, klogsrv, ShadowMount+, BFpilot); after a browser restart with none of those running it cannot tell, like the manual Jailbreak button
 
 ## Supported Firmwares
 

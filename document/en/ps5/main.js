@@ -486,7 +486,8 @@ async function main(userlandRW, wkOnly = false) {
     //     return true;
     // }
 
-    async function probe_sb_elfldr() {
+    async function probe_sb_elfldr(port) {
+        if (port === undefined) port = 9021;
         // if the bind fails, elfldr is running so return true
         let fd = (await chain.syscall(SYS_SOCKET, AF_INET, SOCK_STREAM, 0)).low << 0;
         if (fd <= 0) {
@@ -494,7 +495,7 @@ async function main(userlandRW, wkOnly = false) {
         }
 
         let addr = p.malloc(0x10);
-        build_addr(p, addr, AF_INET, htons(9021), 0x0100007F);
+        build_addr(p, addr, AF_INET, htons(port), 0x0100007F);
         let bind_res = (await chain.syscall(SYS_BIND, fd, addr, 0x10)).low << 0;
         await chain.syscall(SYS_CLOSE, fd);
         if (bind_res < 0) {
@@ -505,25 +506,64 @@ async function main(userlandRW, wkOnly = false) {
     }
 
     let is_elfldr_running = await probe_sb_elfldr();
+    // Auto jailbreak has no button press in front of the kernel exploit, so
+    // elfldr alone is not enough to tell that this console is already
+    // jailbroken (elfldr may have been closed). A homebrew service listening
+    // means it is, and the kernel exploit must not run again. Ports:
+    // Payload Manager 8084, ftpsrv 2121, klogsrv 3232, ShadowMount+ 10101,
+    // BFpilot 5905.
+    const auto_started = !!window.autoJailbreakStarted;
+    let jb_service_port = 0;
+    if (auto_started && !is_elfldr_running) {
+        for (let port of [8084, 2121, 3232, 10101, 5905]) {
+            if (await probe_sb_elfldr(port)) {
+                jb_service_port = port;
+                break;
+            }
+        }
+    }
     // Remembered for the Payload Manager auto-launch: if elfldr was already up,
     // an earlier session likely launched Payload Manager already.
     const elfldr_was_running = is_elfldr_running;
     await log("is elfldr running: " + is_elfldr_running, LogLevel.INFO);
     if (wkOnly && !is_elfldr_running) {
-        let res = confirm("elfldr doesnt seem to be running and in webkit only mode it wont be loaded, continue?");
+        // Auto mode never stops for a dialog: the payload list still opens
+        let res = auto_started || confirm("elfldr doesnt seem to be running and in webkit only mode it wont be loaded, continue?");
         if (!res) {
             throw new Error("Aborted");
         }
     }
 
+    if (!wkOnly && sessionStorage.getItem(SESSIONSTORE_KERNEL_EXPLOITED)) {
+        // Never run the kernel exploit twice. sessionStorage ends with the
+        // browser, so restarting the browser clears this.
+        await log("The kernel exploit already ran in this browser session: switching to sender-only mode. Restart the browser if this console was rebooted.", LogLevel.WARN);
+        wkOnly = true;
+    }
+
+    if (!wkOnly && !is_elfldr_running && jb_service_port) {
+        autoJbStep("sender");
+        await log("Port " + jb_service_port + " is in use, this console is already jailbroken: skipping the kernel exploit", LogLevel.WARN);
+        wkOnly = true;
+    }
+
     if (!wkOnly && is_elfldr_running) {
-        let res = confirm("elfldr seems to be running, would you like to skip the kernel exploit, and switch to sender-only mode?");
+        // Auto jailbreak never asks: it never runs the kernel exploit twice
+        if (auto_started) {
+            autoJbStep("sender");
+        }
+        let res = auto_started || confirm("elfldr seems to be running, would you like to skip the kernel exploit, and switch to sender-only mode?");
         if (res) {
             wkOnly = true;
         }
     }
 
-    populatePayloadsPage(wkOnly);
+    // With the Payload Manager auto-launch on, Payload Manager goes out first
+    // and the payload list is drawn after it (see below)
+    const send_pldmgr_early = !wkOnly && !elfldr_was_running && isAutoLaunchPayloadManager();
+    if (!send_pldmgr_early) {
+        populatePayloadsPage(wkOnly);
+    }
 
     var load_payload_into_elf_store_from_local_file = async function (filepathOrFilename) {
         // v2: Accept full filePath (e.g. "payloads/etahen/2.4b/etaHEN-2.4B.bin")
@@ -567,14 +607,18 @@ async function main(userlandRW, wkOnly = false) {
     let SIZE_ELF_PROGRAM_HEADER = 0x38;
     var elf_store_size = SIZE_ELF_HEADER + (SIZE_ELF_PROGRAM_HEADER * 0x10) + 0x1000000; // 16MB
     var elf_store = p.malloc(elf_store_size, 1);
+    var pldmgr_sent = false; // early send done, or tried: never sent twice
 
     if (!wkOnly) {
+        autoJbStep("kernel");
         var krw = await runUmtx2Exploit(p, chain, log);
 
         // The kernel is exploited now: stop auto-running on reload. If the
         // browser crashes after this point (e.g. while elfldr starts), a reload
         // must not run the kernel exploit again on a jailbroken console.
         sessionStorage.removeItem(SESSIONSTORE_ON_LOAD_AUTORUN_KEY);
+        // Auto jailbreak never starts again in this browser session
+        sessionStorage.setItem(SESSIONSTORE_KERNEL_EXPLOITED, "1");
 
         function get_kaddr(offset) {
             return krw.ktextBase.add32(offset);
@@ -897,12 +941,52 @@ async function main(userlandRW, wkOnly = false) {
             }
         }
 
+        autoJbStep("loader");
         if (await load_elfldr() == 0) {
             await log(`elfldr listening on ${ip.ip}:9021`, LogLevel.INFO);
             is_elfldr_running = true;
         } else {
             await log("elfldr exited with non-zero code, port 9021 will likely not work", LogLevel.ERROR);
             await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+
+        // Payload Manager auto-launch: send it as soon as elfldr is up. elfldr
+        // may need a moment before it accepts on 9021, so only a refused
+        // connect is retried (never a write that failed half way).
+        if (send_pldmgr_early) {
+            if (is_elfldr_running) {
+                let pldmgr = payload_map.find(x => x.id === PAYLOAD_MANAGER_ID);
+                if (pldmgr && isFirmwareCompatible(pldmgr)) {
+                    let active = resolveActiveVersion(pldmgr);
+                    try {
+                        autoJbStep("pldmgr", "Payload Manager " + active.version);
+                        await log("Launching Payload Manager " + active.version, LogLevel.INFO);
+                        let sz = await load_payload_into_elf_store_from_local_file(active.filePath || active.fileName);
+                        if (!send_buffer_to_port.sock_addr_store) {
+                            send_buffer_to_port.sock_addr_store = p.malloc(0x10, 1);
+                        }
+                        for (let tries = 1; ; tries++) {
+                            try {
+                                await send_buffer_to_port(elf_store, sz, 9021);
+                                break;
+                            } catch (e) {
+                                if (String(e.message).indexOf("Failed to connect") !== 0 || tries >= 150) {
+                                    throw e;
+                                }
+                                await new Promise(resolve => setTimeout(resolve, 20));
+                            }
+                        }
+                        pldmgr_sent = true;
+                        await log("Payload Manager sent", LogLevel.SUCCESS);
+                    } catch (error) {
+                        // Not retried by the later auto-launch either: a failed
+                        // write may have reached elfldr half way
+                        pldmgr_sent = true;
+                        await log("Could not launch Payload Manager: " + error, LogLevel.ERROR);
+                    }
+                }
+            }
+            populatePayloadsPage(wkOnly);
         }
 
         // const SOCK_NONBLOCK = 0x20000000; // for future reference, this is ignored if we're not jailbroken and explicitly setting it with fcntl returns SCE_KERNEL_ERROR_EACCES (at least on 4.03)
@@ -1218,7 +1302,7 @@ async function main(userlandRW, wkOnly = false) {
     // list runs. Skipped in sender-only mode and when elfldr was already
     // running: a copy is likely already up and a second launch would run its
     // autoload list again.
-    if (!wkOnly && !elfldr_was_running && is_elfldr_running && isAutoLaunchPayloadManager()) {
+    if (!pldmgr_sent && !wkOnly && !elfldr_was_running && is_elfldr_running && isAutoLaunchPayloadManager()) {
         let pldmgr = payload_map.find(p => p.id === PAYLOAD_MANAGER_ID);
         if (pldmgr && isFirmwareCompatible(pldmgr)) {
             let active = resolveActiveVersion(pldmgr);
@@ -1229,8 +1313,15 @@ async function main(userlandRW, wkOnly = false) {
     }
 
     // await log("Done, switching to payloads screen...", LogLevel.INFO);
-    await new Promise(resolve => setTimeout(resolve, 300));
-    await switchPage("payloads-view");
+    if (auto_started) {
+        autoJbStep("done");
+        sessionStorage.removeItem(SESSIONSTORE_AUTO_JB_ATTEMPTS); // the cap counts failures in a row
+        await switchPage("payloads-view", false);
+        showLandingPage(); // drop the auto screen class; the landing page stays behind the payload list
+    } else {
+        await new Promise(resolve => setTimeout(resolve, 300));
+        await switchPage("payloads-view");
+    }
 
 
     while (true) {

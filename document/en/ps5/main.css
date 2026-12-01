@@ -1269,6 +1269,71 @@ body.jailbreak-active .top-right-buttons {
     background: var(--text-color-primary);
 }
 
+/* Auto jailbreak screen: replaces the landing buttons while the page
+   starts the jailbreak by itself */
+.auto-jb-panel {
+    display: none;
+}
+
+html.auto-jb #pre-jb-view > * {
+    display: none !important;
+}
+
+html.auto-jb #pre-jb-view > .auto-jb-panel {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+}
+
+.auto-jb-title {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--text-color-primary);
+}
+
+.auto-jb-bar {
+    width: 50%;
+    min-width: 20rem;
+    height: 6px;
+    margin: 1.25rem 0 0;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+
+.auto-jb-bar-fill {
+    width: 0;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--text-color-primary);
+    transition: width 0.35s ease;
+}
+
+.auto-jb-status {
+    min-height: 1.5rem;
+    margin-top: 1.25rem;
+    font-size: 1rem;
+    color: var(--text-color-secondary);
+}
+
+/* "Turn off" for the auto jailbreak, left of "Add UMTX2 to Media" */
+.auto-jb-off-btn {
+    margin-right: auto;
+    font-weight: normal;
+    color: var(--text-color-secondary);
+}
+
+/* Option that belongs to the card above it */
+.startup-subcard {
+    width: calc(50% - 2rem);
+    margin-top: 0.4rem;
+    padding: 0.5rem 1.2rem;
+}
+
+.startup-subcard .startup-card-text {
+    font-size: 0.9rem;
+}
+
 .btn:hover .prerelease-badge {
     background-color: rgba(255, 152, 0, 0.3);
     border-color: rgba(255, 152, 0, 0.6);

@@ -14,6 +14,14 @@ window.SETTINGS_PAYLOAD_VISIBILITY = "payload_visibility";
 window.SETTINGS_PAYLOAD_VERSIONS = "payload_versions";
 window.SETTINGS_DEV_MODE = "dev_mode";
 window.SETTINGS_AUTOLAUNCH_PLDMGR = "autolaunch_payload_manager";
+window.SETTINGS_AUTO_JAILBREAK = "auto_jailbreak";
+
+// Auto jailbreak bookkeeping, per browser session (sessionStorage): kernel
+// attempts started without a button press, and a flag set once the kernel
+// exploit ran.
+window.SESSIONSTORE_AUTO_JB_ATTEMPTS = "auto_jb_attempts";
+window.SESSIONSTORE_KERNEL_EXPLOITED = "kernel_exploited";
+window.AUTO_JB_MAX_ATTEMPTS = 3;
 
 // Payload sent automatically after a jailbreak when the setting is on
 window.PAYLOAD_MANAGER_ID = "payload-manager";

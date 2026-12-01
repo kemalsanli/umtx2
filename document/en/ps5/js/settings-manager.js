@@ -112,6 +112,31 @@ function setAutoLaunchPayloadManager(enabled) {
 }
 
 /**
+ * Whether the page starts the jailbreak on its own when it opens. Only in
+ * effect together with the Payload Manager auto-launch. Off by default.
+ * @returns {boolean}
+ */
+function isAutoJailbreak() {
+    try {
+        return isAutoLaunchPayloadManager() &&
+            localStorage.getItem(window.SETTINGS_AUTO_JAILBREAK) === "true";
+    } catch (e) {
+        return false;
+    }
+}
+
+/**
+ * @param {boolean} enabled
+ */
+function setAutoJailbreak(enabled) {
+    try {
+        localStorage.setItem(window.SETTINGS_AUTO_JAILBREAK, enabled ? "true" : "false");
+    } catch (e) {
+        console.error("Error saving auto jailbreak setting:", e);
+    }
+}
+
+/**
  * Whether the active version of a payload is in the offline (app)cache:
  * the payload is marked offlineCache and its default version is selected.
  * @param {Object} payload
@@ -195,6 +220,8 @@ window.setSelectedVersion = setSelectedVersion;
 window.resolveActiveVersion = resolveActiveVersion;
 window.isAutoLaunchPayloadManager = isAutoLaunchPayloadManager;
 window.setAutoLaunchPayloadManager = setAutoLaunchPayloadManager;
+window.isAutoJailbreak = isAutoJailbreak;
+window.setAutoJailbreak = setAutoJailbreak;
 window.isAvailableOffline = isAvailableOffline;
 window.getOrderedPayloads = getOrderedPayloads;
 
