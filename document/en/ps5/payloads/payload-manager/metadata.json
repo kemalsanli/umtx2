@@ -15,6 +15,25 @@
   "toPort": 9021,
   "versions": [
     {
+      "version": "0.6.6",
+      "fileName": "pldmgr_v0.6.6.elf",
+      "filePath": "payloads/payload-manager/0.6.6/pldmgr_v0.6.6.elf",
+      "downloadUrl": "https://github.com/itsPLK/ps5-payload-manager/releases/download/v0.6.6/pldmgr_v0.6.6.elf",
+      "hash": "43817f3d8bc7ab7fde0d38b042b16bd5593999ffca00cbcceef0d9efde087e43",
+      "fileSize": 2845144,
+      "releaseDate": "2026-12-05",
+      "isDefault": true,
+      "isPreRelease": false,
+      "changelog": [
+        "**\"Service Restored\" Notifications**: Removed the web server health check added in v0.6.4. On some setups it kept restarting the server and showing \"Service Restored\" every few seconds ([#190](https://github.com/itsPLK/ps5-payload-manager/issues/190)).",
+        "**Stuck \"Could not resolve hostname\"**: Fixed DNS lookups staying broken after one failure when the secondary DNS is set to `127.0.0.2` (common in NanoDNS setups) ([#183](https://github.com/itsPLK/ps5-payload-manager/issues/183), [#186](https://github.com/itsPLK/ps5-payload-manager/pull/186)).",
+        "---",
+        "You do **not** need to manually download or replace your original `pldmgr.elf` file.",
+        "Simply install the update directly within the Payload Manager app (from the repository).",
+        "The updated version will automatically launch on every subsequent startup, regardless of whether you load the old or new `.elf` file initially."
+      ]
+    },
+    {
       "version": "0.6.5",
       "fileName": "pldmgr_v0.6.5.elf",
       "filePath": "payloads/payload-manager/0.6.5/pldmgr_v0.6.5.elf",
@@ -22,7 +41,7 @@
       "hash": "f1ae270dd4dfafba1a8f186f8437d0c0821fa4eaf9a91ddd25846a9da498102d",
       "fileSize": 2861528,
       "releaseDate": "2026-11-30",
-      "isDefault": true,
+      "isDefault": false,
       "isPreRelease": false,
       "changelog": [
         "**Payload API**: Other payloads can now check for and install their own updates, and start installed payloads, through a small HTTP API (`/api/v1/`) instead of touching Payload Manager's files. Updates come from the same catalog the payload was installed from. It can be turned off with the new **Payload API** setting. See [PAYLOAD_API.md](PAYLOAD_API.md) for details ([#170](https://github.com/itsPLK/ps5-payload-manager/issues/170)).",

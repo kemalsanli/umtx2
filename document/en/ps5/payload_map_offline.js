@@ -178,13 +178,13 @@ window.payload_map_offline = [
         sourceRepo: "itsPLK/ps5-payload-manager",
         versions: [
             {
-                version: "0.6.5",
-                fileName: "pldmgr_v0.6.5.elf",
-                filePath: "payloads/payload-manager/0.6.5/pldmgr_v0.6.5.elf",
-                downloadUrl: "https://github.com/itsPLK/ps5-payload-manager/releases/download/v0.6.5/pldmgr_v0.6.5.elf",
-                hash: "f1ae270dd4dfafba1a8f186f8437d0c0821fa4eaf9a91ddd25846a9da498102d",
-                fileSize: 2861528,
-                releaseDate: "2026-11-30",
+                version: "0.6.6",
+                fileName: "pldmgr_v0.6.6.elf",
+                filePath: "payloads/payload-manager/0.6.6/pldmgr_v0.6.6.elf",
+                downloadUrl: "https://github.com/itsPLK/ps5-payload-manager/releases/download/v0.6.6/pldmgr_v0.6.6.elf",
+                hash: "43817f3d8bc7ab7fde0d38b042b16bd5593999ffca00cbcceef0d9efde087e43",
+                fileSize: 2845144,
+                releaseDate: "2026-12-05",
                 isDefault: true,
                 isPreRelease: false,
                 changelog: []
