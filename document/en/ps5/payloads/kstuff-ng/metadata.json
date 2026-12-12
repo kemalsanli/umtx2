@@ -134,6 +134,9 @@
       ]
     }
   ],
-  "supportedFirmwares": [],
+  "supportedFirmwares": [
+    "4.",
+    "3."
+  ],
   "offlineCache": true
 }

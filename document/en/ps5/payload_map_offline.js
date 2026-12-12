@@ -162,6 +162,7 @@ window.payload_map_offline = [
                 changelog: []
             },
         ],
+        supportedFirmwares: ["4.", "3."],
         toPort: 9021,
         offlineCache: true,
         visible: true
