@@ -93,13 +93,13 @@ window.payload_map_offline = [
         sourceRepo: "ps5-payload-dev/ftpsrv",
         versions: [
             {
-                version: "0.22",
+                version: "0.23",
                 fileName: "ftpsrv-ps5-install.elf",
-                filePath: "payloads/ftpsrv/0.22/ftpsrv-ps5-install.elf",
-                downloadUrl: "https://github.com/ps5-payload-dev/ftpsrv/releases/download/v0.22/ftpsrv-ps5-install.elf",
-                hash: "5e845b93dac8906f15f72dbe5b3ee07d3a4c47474a3afd4126d8ba4a280b106d",
-                fileSize: 717832,
-                releaseDate: "2026-11-08",
+                filePath: "payloads/ftpsrv/0.23/ftpsrv-ps5-install.elf",
+                downloadUrl: "https://github.com/ps5-payload-dev/ftpsrv/releases/download/v0.23/ftpsrv-ps5-install.elf",
+                hash: "50f413e2b5f35958fefec315a210fa39ee6f64bcc3f82f2c7568fd82fc889888",
+                fileSize: 718096,
+                releaseDate: "2026-12-16",
                 isDefault: true,
                 isPreRelease: false,
                 changelog: []
