@@ -150,13 +150,13 @@ window.payload_map_offline = [
         sourceRepo: "EchoStretch/kstuff-ng",
         versions: [
             {
-                version: "1.04",
+                version: "1.05",
                 fileName: "kstuff.elf",
-                filePath: "payloads/kstuff-ng/1.04/kstuff.elf",
-                downloadUrl: "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.04/kstuff.elf",
-                hash: "e026e08c000faba8a9efc22e37380f689f4978133ed2bfaff7f2f7d863bb0d00",
-                fileSize: 1987896,
-                releaseDate: "2026-12-04",
+                filePath: "payloads/kstuff-ng/1.05/kstuff.elf",
+                downloadUrl: "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.05/kstuff.elf",
+                hash: "9eaf97eb17fe570ae8d30d553ff4b980252304ee06826070a5c565245e20bdcf",
+                fileSize: 2004280,
+                releaseDate: "2026-12-16",
                 isDefault: true,
                 isPreRelease: false,
                 changelog: []
