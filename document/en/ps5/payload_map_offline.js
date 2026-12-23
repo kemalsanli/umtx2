@@ -121,13 +121,13 @@ window.payload_map_offline = [
         sourceRepo: "drakmor/ShadowMountPlus",
         versions: [
             {
-                version: "1.7beta12",
+                version: "1.17beta13b",
                 fileName: "shadowmountplus.elf",
-                filePath: "payloads/shadowmountplus/1.7beta12/shadowmountplus.elf",
-                downloadUrl: "https://github.com/drakmor/ShadowMountPlus/releases/download/1.7beta12/shadowmountplus.elf",
-                hash: "8755172ec9bef1bff5453ea75606e0caf7c41b5963f94f5a1087e7e8c6d9b1bd",
-                fileSize: 3626576,
-                releaseDate: "2026-11-08",
+                filePath: "payloads/shadowmountplus/1.17beta13b/shadowmountplus.elf",
+                downloadUrl: "https://github.com/drakmor/ShadowMountPlus/releases/download/1.17beta13b/shadowmountplus.elf",
+                hash: "ae28a25402ffa3d11edf0de835aab052d2514ac7b1a4b0a50c38ddb853b5986e",
+                fileSize: 3643120,
+                releaseDate: "2026-12-23",
                 isDefault: true,
                 isPreRelease: false,
                 changelog: []
