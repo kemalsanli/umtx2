@@ -207,13 +207,13 @@ window.payload_map_offline = [
         sourceRepo: "drakmor/nanoDNS",
         versions: [
             {
-                version: "0.4",
+                version: "0.4a",
                 fileName: "nanodns.elf",
-                filePath: "payloads/nanodns/0.4/nanodns.elf",
-                downloadUrl: "https://github.com/drakmor/nanoDNS/releases/download/0.4/nanodns.elf",
-                hash: "dcb845f3570771275b22b37534bf924a7f8ae219fb91ef00c6bccab85d1c2420",
-                fileSize: 132352,
-                releaseDate: "2026-08-04",
+                filePath: "payloads/nanodns/0.4a/nanodns.elf",
+                downloadUrl: "https://github.com/drakmor/nanoDNS/releases/download/0.4a/nanodns.elf",
+                hash: "9accb9763d126fd012eb75d870791d6ed104036424d63cefd7bbc37713b1f464",
+                fileSize: 132360,
+                releaseDate: "2026-12-24",
                 isDefault: true,
                 isPreRelease: false,
                 changelog: []
