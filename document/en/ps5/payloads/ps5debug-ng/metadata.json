@@ -12,8 +12,33 @@
   "projectUrl": "https://github.com/Pharaoh2k/ps5debug-NG",
   "sourceRepo": "Pharaoh2k/ps5debug-NG",
   "toPort": 9021,
-  "supportedFirmwares": [],
+  "supportedFirmwares": [
+    "4."
+  ],
   "versions": [
+    {
+      "version": "1.3.5",
+      "fileName": "ps5debug-NG_v1.3.5.elf",
+      "filePath": "payloads/ps5debug-ng/1.3.5/ps5debug-NG_v1.3.5.elf",
+      "downloadUrl": "https://github.com/Pharaoh2k/ps5debug-NG/releases/download/1.3.5/ps5debug-NG_v1.3.5.elf",
+      "hash": "a71392faca9a02439973f82daac72180f22a1bae1054b6f3d8dae81af22bddf1",
+      "fileSize": 4076072,
+      "releaseDate": "2026-12-27",
+      "isDefault": true,
+      "isPreRelease": false,
+      "changelog": [
+        "**No more reboots on FW 14.42 retail PS5 games.** Automatically detects hypervisor-locked execute-only (NPT XO) `.text` sections, marks them execute-only (`prot = 4`), and safely blocks memory scans, DMAP reads/writes, and `int3` breakpoints on locked code instead of rebooting the PS5.",
+        "**Better data watchpoints on FW 14.xx.** `WRONLY` and `RDWR` data watchpoints now accurately separate reads from writes even when the game's code is locked (fixing false hits and improving speed).",
+        "**FSELFs and PS4 games stay fully unlocked.** Dumped PS5 games running with `kstuff-ng-14.xx` (`NOXO=1`) and all PS4 games continue to work with full `.text` reading, scanning, breakpoints, and patching. FW 13.60 and below are untouched.",
+        "> **Note for FW 14.xx retail PS5 games (PSN / disc):** Because Sony's hypervisor locks `.text` execute-only on retail PS5 games, live disassemblers will show `00-00` and `int3` / `EXEC` breakpoints / `.text` patches will return an error. Data memory scanning and `WRONLY`/`RDWR` data watchpoints still work normally (giving you the real `RIP` and registers). For full live disassembly and code patching on FW 14.xx, use a PS5 FSELF backup with `kstuff-ng-14.xx` or a PS4 game.",
+        "---",
+        "**Fixed game Title ID and version detection** (used by Phoenix Trainers / Phoenix Studio). Now detects active games accurately via `sceKernelGetAppInfo()`, finds installed updates (`patch0`), M.2 / external USB games, and FSELF dumps, and reads large PS5 `param.json` files without truncating at 8 KB.",
+        "**Updated `CMD_BRANDING` Python example** in `README.md` (#49).",
+        "---",
+        "**Asset:** `ps5debug-NG_v1.3.5.elf`",
+        "**Build fingerprint:** `be33a4394b13484a`"
+      ]
+    },
     {
       "version": "1.3.4",
       "fileName": "ps5debug-NG_v1.3.4.elf",
@@ -22,7 +47,7 @@
       "hash": "befc55b6209ebb3b51b820fe251a6ac6f7fb60f93ec20b3bda9c63a2b37cdc9d",
       "fileSize": 4076072,
       "releaseDate": "2026-12-25",
-      "isDefault": true,
+      "isDefault": false,
       "isPreRelease": false,
       "changelog": [
         "**Added FW 14.00, 14.10, 14.20, 14.22, 14.23, 14.40, and 14.42.**",
