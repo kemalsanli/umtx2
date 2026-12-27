@@ -23,6 +23,29 @@
   "toPort": 9021,
   "versions": [
     {
+      "version": "1.06",
+      "fileName": "kstuff.elf",
+      "filePath": "payloads/kstuff-ng/1.06/kstuff.elf",
+      "downloadUrl": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.06/kstuff.elf",
+      "hash": "6dc551d67cbdf35fcaa5bf7f6f23c69e41b0304ebad8f32c5c5a19f1563663e3",
+      "fileSize": 2094664,
+      "releaseDate": "2026-12-26",
+      "isDefault": true,
+      "isPreRelease": false,
+      "changelog": [
+        "**Supports Firmware 1.00-14.42**",
+        "| Your firmware | Download |",
+        "|---|---|",
+        "| **13.60 and below** | `kstuff.elf` |",
+        "| **14.00, 14.10, 14.20, 14.22, 14.23, 14.40, 14.42** | `kstuff-14xx.elf` |",
+        "**On 13.60 or below:** this version of `kstuff.elf` hasn't been tested on a console yet. If you have trouble with it, go back to [v1.05](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.05) and open an issue.",
+        "They aren't interchangeable, and neither one checks that it's on the right firmware. If you use an autoloader on 14.xx, make sure it loads `kstuff-14xx.elf`.",
+        "A huge thanks to @sleirsgoevy for the help and creating this project, and to @drakmor, @Pharaoh2k, @ArkSama, @AsakuraFuuko, @zecoxao, @flatz, @idlesauce, @buzzer-re and @Al-Azif and everyone else who contributed. Your work and support are greatly appreciated!",
+        "**14.xx support (new)**",
+        "PS5 and PS4 FPKGs, FSELFs and licensed games on 14.00 to 14.42 (Thanks to @mja00, @Fenix46, @veikoon, @xdrigo1, @CandyIsaChad, @thelogicalgate and @xoalt)."
+      ]
+    },
+    {
       "version": "1.05",
       "fileName": "kstuff.elf",
       "filePath": "payloads/kstuff-ng/1.05/kstuff.elf",
@@ -30,7 +53,7 @@
       "hash": "9eaf97eb17fe570ae8d30d553ff4b980252304ee06826070a5c565245e20bdcf",
       "fileSize": 2004280,
       "releaseDate": "2026-12-16",
-      "isDefault": true,
+      "isDefault": false,
       "isPreRelease": false,
       "changelog": [
         "**Supports Firmware 1.00-13.60**",
