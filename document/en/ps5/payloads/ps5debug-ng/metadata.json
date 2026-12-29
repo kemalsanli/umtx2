@@ -13,7 +13,8 @@
   "sourceRepo": "Pharaoh2k/ps5debug-NG",
   "toPort": 9021,
   "supportedFirmwares": [
-    "4."
+    "4.",
+    "3."
   ],
   "versions": [
     {
