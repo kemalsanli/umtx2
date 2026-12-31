@@ -64,13 +64,13 @@ window.payload_map_offline = [
         sourceRepo: "etaHEN/etaHEN",
         versions: [
             {
-                version: "2.5B",
-                fileName: "etaHEN-2.5B.bin",
-                filePath: "payloads/etahen/2.5B/etaHEN-2.5B.bin",
-                downloadUrl: "https://github.com/etaHEN/etaHEN/releases/download/2.5B/etaHEN-2.5B.bin",
-                hash: "4845cac45095361b8983b14d6690622183b0dcfbf6d7fda16e161aa91ff0531e",
-                fileSize: 4678728,
-                releaseDate: "2025-12-25",
+                version: "3.0B",
+                fileName: "etaHEN-3.0B.elf",
+                filePath: "payloads/etahen/3.0B/etaHEN-3.0B.elf",
+                downloadUrl: "https://github.com/etaHEN/etaHEN/releases/download/3.0B/etaHEN-3.0B.elf",
+                hash: "30494fec48ce597016ee6b5dfb1d325d55aab5e0b93d0aa7d186a8a19923010d",
+                fileSize: 4886992,
+                releaseDate: "2026-12-31",
                 isDefault: true,
                 isPreRelease: false,
                 changelog: []
